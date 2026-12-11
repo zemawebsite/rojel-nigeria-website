@@ -129,21 +129,37 @@ function LandingPage({ onOpenAdmin }) {
   );
 }
 
-export default function App() {
-  const [route, setRoute] = useState(() =>
-    window.location.pathname.startsWith('/admin') ? 'admin' : 'home'
+const BASE_PREFIX = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
+
+function isAdminLocation() {
+  const path = window.location.pathname;
+  const hash = window.location.hash;
+  return (
+    path === '/admin' ||
+    path.endsWith('/admin') ||
+    path.endsWith('/admin/') ||
+    hash.startsWith('#/admin')
   );
+}
+
+export default function App() {
+  const [route, setRoute] = useState(() => (isAdminLocation() ? 'admin' : 'home'));
 
   useEffect(() => {
     const onPop = () => {
-      setRoute(window.location.pathname.startsWith('/admin') ? 'admin' : 'home');
+      setRoute(isAdminLocation() ? 'admin' : 'home');
     };
     window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
+    window.addEventListener('hashchange', onPop);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      window.removeEventListener('hashchange', onPop);
+    };
   }, []);
 
   const goTo = (target) => {
-    const nextPath = target === 'admin' ? '/admin' : '/';
+    const nextPath =
+      target === 'admin' ? `${BASE_PREFIX}/admin` : `${BASE_PREFIX}/`;
     if (window.location.pathname !== nextPath) {
       window.history.pushState({}, '', nextPath);
     }
