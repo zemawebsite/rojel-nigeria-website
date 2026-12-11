@@ -8,9 +8,9 @@ import { useSiteContent } from '../context/SiteContentContext';
 gsap.registerPlugin(ScrollTrigger);
 
 const CHAPTER_HEADERS = [
-  { type: 'chapter', tag: 'CHAPTER 01', title: 'Civil & Transport', subtitle: 'Highways, bridges & urban buildings' },
-  { type: 'chapter', tag: 'CHAPTER 02', title: 'Oilfield & Swamp EPC', subtitle: 'Delta rigs, pads & containment' },
-  { type: 'chapter', tag: 'CHAPTER 03', title: 'Marine & Offshore Steel', subtitle: 'Jetties, dredging & flow-lines' },
+  { type: 'chapter', tag: 'CHAPTER 01', title: 'Roads & Civil Works', subtitle: 'Dual-carriageways & landmark gateways' },
+  { type: 'chapter', tag: 'CHAPTER 02', title: 'Institutional Builds', subtitle: 'University halls, labs & complexes' },
+  { type: 'chapter', tag: 'CHAPTER 03', title: 'Facilities & Fleet', subtitle: 'Industrial stores & heavy equipment' },
 ];
 
 export default function PinnedProjectReel({ onScopeProject }) {
@@ -25,7 +25,7 @@ export default function PinnedProjectReel({ onScopeProject }) {
   content.projects.forEach((proj, idx) => {
     if (idx === 0) reelItems.push(CHAPTER_HEADERS[0]);
     if (idx === 2) reelItems.push(CHAPTER_HEADERS[1]);
-    if (idx === 4) reelItems.push(CHAPTER_HEADERS[2]);
+    if (idx === 6) reelItems.push(CHAPTER_HEADERS[2]);
     reelItems.push({ ...proj, type: 'card' });
   });
 

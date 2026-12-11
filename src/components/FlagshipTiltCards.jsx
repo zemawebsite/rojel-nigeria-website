@@ -117,7 +117,16 @@ export default function FlagshipTiltCards({ onSelectDiscipline }) {
 
               <div className="tix-media">
                 <div className="tix-media-inner">
-                  <EngineeringCadSvg type={card.cadType} />
+                  {card.imageUrl ? (
+                    <img
+                      src={card.imageUrl}
+                      alt={card.title}
+                      loading="lazy"
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                    />
+                  ) : (
+                    <EngineeringCadSvg type={card.cadType} />
+                  )}
                 </div>
               </div>
 

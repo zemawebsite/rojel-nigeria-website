@@ -10,7 +10,7 @@ import {
   SERVICE_PILLARS,
 } from '../data/rojelData';
 
-const STORAGE_KEY_CONTENT = 'rojel_cms_site_content_v1';
+const STORAGE_KEY_CONTENT = 'rojel_cms_site_content_v2';
 const STORAGE_KEY_INQUIRIES = 'rojel_cms_inquiries_v1';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL?.trim() || '';
