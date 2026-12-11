@@ -355,8 +355,9 @@ a {
 .hero {
   position: relative;
   min-height: 100svh;
-  padding: 132px 0 88px;
+  padding: 112px 0 72px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   overflow: hidden;
@@ -411,13 +412,16 @@ a {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 20px;
+  gap: 16px;
+  width: 100%;
+  max-width: 780px;
+  margin-inline: auto;
   will-change: transform, opacity;
 }
 
 .hero-wordmark {
   font-family: var(--font-display);
-  font-size: clamp(66px, 14vw, 196px);
+  font-size: clamp(64px, 12.5vw, 176px);
   font-weight: 800;
   font-variation-settings: 'wght' 800;
   line-height: 0.84;
@@ -502,9 +506,12 @@ a {
 
 /* Interactive 3D Sculptural 6-Face Rojel Cube */
 .cube-dock {
-  position: absolute;
-  top: 104px;
-  left: max(18px, calc(50% - 620px));
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 2px;
   z-index: 6;
   perspective: 760px;
   cursor: grab;
@@ -517,8 +524,8 @@ a {
 }
 
 .cube-3d {
-  width: 82px;
-  height: 82px;
+  width: 72px;
+  height: 72px;
   position: relative;
   transform-style: preserve-3d;
   transition: transform 0.08s linear;
@@ -534,37 +541,37 @@ a {
   justify-content: center;
   font-family: var(--font-mono);
   font-weight: 700;
-  font-size: 11px;
+  font-size: 10px;
   letter-spacing: 0.08em;
 }
 
 .cube-face.front {
-  transform: translateZ(41px);
+  transform: translateZ(36px);
   background: var(--gold);
   padding: 0;
 }
 .cube-face.back {
-  transform: rotateY(180deg) translateZ(41px);
+  transform: rotateY(180deg) translateZ(36px);
   background: var(--ink);
   color: var(--gold);
 }
 .cube-face.right {
-  transform: rotateY(90deg) translateZ(41px);
+  transform: rotateY(90deg) translateZ(36px);
   background: var(--gold-deep);
   color: var(--ink);
 }
 .cube-face.left {
-  transform: rotateY(-90deg) translateZ(41px);
+  transform: rotateY(-90deg) translateZ(36px);
   background: var(--carbon);
   color: var(--paper);
 }
 .cube-face.top {
-  transform: rotateX(90deg) translateZ(41px);
+  transform: rotateX(90deg) translateZ(36px);
   background: var(--butter);
   color: var(--ink);
 }
 .cube-face.bottom {
-  transform: rotateX(-90deg) translateZ(41px);
+  transform: rotateX(-90deg) translateZ(36px);
   background: var(--ink);
   color: var(--gold);
 }
@@ -572,15 +579,16 @@ a {
 .cube-caption {
   margin-top: 14px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   text-align: center;
+  white-space: nowrap;
   background: var(--butter);
   border: 2px solid var(--ink);
-  border-radius: 8px;
-  padding: 3px 8px;
+  border-radius: 999px;
+  padding: 3px 12px;
   box-shadow: 0 2px 0 var(--ink);
 }
 
@@ -1676,20 +1684,38 @@ dialog.neo-lightbox::backdrop {
   .nav-menu-btn {
     display: inline-flex;
   }
+  .hero {
+    padding: 106px 0 60px;
+    min-height: auto;
+  }
   .hero-stage {
     grid-template-columns: 1fr;
   }
   .hero-bracket {
     display: none;
   }
-  .cube-dock {
-    position: relative;
-    top: auto;
-    left: auto;
-    margin: 0 auto 12px;
+  .id-pill {
+    font-size: 13px;
+    padding: 8px 16px;
+    text-align: center;
   }
-  .hero-hint {
-    display: none;
+  .status-pill {
+    font-size: 12.5px;
+    padding: 7px 14px;
+    text-align: center;
+  }
+  .hero-lede {
+    font-size: 15.5px;
+    line-height: 1.55;
+  }
+  .hero-ctas {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hero-ctas .btn {
+    width: 100%;
+    justify-content: center;
   }
   .split-head,
   .reel-head,

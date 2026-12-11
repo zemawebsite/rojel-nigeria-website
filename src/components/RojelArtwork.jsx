@@ -142,7 +142,7 @@ export function InteractiveRojelCube() {
         style={{ transform: `rotateX(${rot.x}deg) rotateY(${rot.y}deg)` }}
       >
         <div className="cube-face front">
-          <svg width="76" height="76" viewBox="0 0 42 42" fill="none">
+          <svg width="66" height="66" viewBox="0 0 42 42" fill="none">
             <rect width="42" height="42" fill="#F5C400" />
             <rect x="3" y="3" width="36" height="36" fill="#141417" />
             <rect x="21" y="5" width="16" height="32" fill="#F5C400" />
@@ -159,7 +159,7 @@ export function InteractiveRojelCube() {
         <div className="cube-face top">ROJEL</div>
         <div className="cube-face bottom">NIG. LTD</div>
       </div>
-      <div className="cube-caption">3D • SPIN ME</div>
+      <div className="cube-caption">ROJEL 3D</div>
     </div>
   );
 }
