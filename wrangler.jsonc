@@ -13,7 +13,7 @@
     {
       "binding": "DB",
       "database_name": "rojel-nigeria-db",
-      "database_id": "REPLACE_WITH_YOUR_CLOUDFLARE_D1_DATABASE_ID"
+      "database_id": "7565f371-b066-4ce3-a807-c1e5b52e2d34"
     }
   ],
   "vars": {
