@@ -567,15 +567,6 @@ export default function AdminDashboard({ onExitAdmin }) {
                   />
                 </div>
                 <div className="neo-field">
-                  <label htmlFor="c-email2">Associate Email</label>
-                  <input
-                    id="c-email2"
-                    className="neo-input"
-                    value={companyDraft.associateEmail}
-                    onChange={(e) => setCompanyDraft({ ...companyDraft, associateEmail: e.target.value })}
-                  />
-                </div>
-                <div className="neo-field">
                   <label htmlFor="c-addr">Head Office Address</label>
                   <input
                     id="c-addr"

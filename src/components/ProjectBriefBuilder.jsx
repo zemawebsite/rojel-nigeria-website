@@ -44,7 +44,7 @@ export default function ProjectBriefBuilder({ briefState, setBriefState }) {
         `Preferred Rojel Hub: ${briefState.hub}\n\n` +
         `Project Notes:\n${briefState.notes || 'Please contact us to discuss tender scope and mobilization.'}\n`
     );
-    window.location.href = `mailto:${company.primaryEmail}?cc=${company.associateEmail}&subject=${subject}&body=${body}`;
+    window.location.href = `mailto:${company.primaryEmail}?subject=${subject}&body=${body}`;
   };
 
   const handleDownloadCard = () => {
@@ -100,8 +100,7 @@ export default function ProjectBriefBuilder({ briefState, setBriefState }) {
     ctx.fillText(`${company.primaryPhoneFormatted}  •  ${company.primaryEmail}`, 88, 514);
     ctx.font = '20px sans-serif';
     ctx.fillStyle = '#D4D4D8';
-    ctx.fillText(`Associate Desk: ${company.associateEmail}`, 88, 552);
-    ctx.fillText(company.headOfficeAddress, 88, 592);
+    ctx.fillText(company.headOfficeAddress, 88, 558);
 
     const a = document.createElement('a');
     a.download = `rojel-project-brief-${Date.now()}.png`;
@@ -111,7 +110,7 @@ export default function ProjectBriefBuilder({ briefState, setBriefState }) {
 
   const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(`${company.primaryEmail}, ${company.associateEmail}`);
+      await navigator.clipboard.writeText(company.primaryEmail);
       setCopied(true);
       setTimeout(() => setCopied(false), 2200);
     } catch {
@@ -330,21 +329,15 @@ export default function ProjectBriefBuilder({ briefState, setBriefState }) {
                 >
                   <Mail size={14} color="#F5C400" /> {company.primaryEmail}
                 </a>
-                <a
-                  href={`mailto:${company.associateEmail}`}
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13.5, color: '#E4E4E7', wordBreak: 'break-all' }}
-                >
-                  <Mail size={14} color="#F5C400" /> {company.associateEmail}
-                </a>
               </div>
 
               <button type="button" className="btn btn-butter btn-sm" onClick={handleCopyEmail}>
                 {copied ? (
                   <>
-                    <Check size={14} /> Emails Copied to Clipboard
+                    <Check size={14} /> Email Copied to Clipboard
                   </>
                 ) : (
-                  'Copy Both Engineering Emails'
+                  'Copy Engineering Email'
                 )}
               </button>
             </aside>

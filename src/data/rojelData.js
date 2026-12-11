@@ -9,7 +9,6 @@ export const COMPANY = {
   primaryPhone: '08033097772',
   primaryPhoneFormatted: '+234 (0) 803 309 7772',
   primaryEmail: 'rojelnigeria@gmail.com',
-  associateEmail: 'halconengineeringassociatesltd@gmail.com',
   headOfficeAddress: 'KM 8 Enugu-Abakaliki Expressway, Enugu, Enugu State, Nigeria',
   leadership: [
     {
@@ -256,10 +255,10 @@ export const REEL_PROJECTS = [
     frameColor: '#1E1E1E',
     cadType: 'factory',
     imageUrl: assetUrl('images/front-view-of-general-studies-building-unn-by-halcon-engr-asso.jpg'),
-    tag: 'ASSOCIATE DELIVERY // UNN',
+    tag: 'INSTITUTIONAL BUILD // UNN',
     title: 'General Studies Building — UNN',
     terrain: 'University of Nigeria, Nsukka',
-    specs: 'Large-capacity multi-level General Studies complex executed in collaboration with Halcon Engineering Associates.',
+    specs: 'Large-capacity multi-level General Studies academic complex engineered with full structural concrete framing and exterior finishes.',
   },
   {
     type: 'chapter',
@@ -383,6 +382,6 @@ export const FAQS = [
   },
   {
     q: 'How can we request a tender quote or submit an engineering brief?',
-    a: 'Use the Interactive Project Brief Builder above to configure your discipline and terrain, call our direct line on 0803 309 7772 (+234 803 309 7772), or email specifications directly to rojelnigeria@gmail.com or halconengineeringassociatesltd@gmail.com.',
+    a: 'Use the Interactive Project Brief Builder above to configure your discipline and terrain, call our direct line on 0803 309 7772 (+234 803 309 7772), or email specifications directly to rojelnigeria@gmail.com.',
   },
 ];

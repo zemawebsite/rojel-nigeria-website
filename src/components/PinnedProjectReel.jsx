@@ -72,20 +72,16 @@ export default function PinnedProjectReel({ onScopeProject }) {
   return (
     <section id="reel" ref={wrapRef} className="section bg-cream reel-section">
       <div className="container">
-        <div className="split-head" style={{ marginBottom: 24 }}>
+        <div className="reel-head">
           <div>
-            <span className="mono-tag" style={{ marginBottom: 14 }}>
-              <span className="dot" /> REPRESENTATIVE ENGINEERING SHOWCASE
+            <span className="mono-tag" style={{ marginBottom: 10 }}>
+              <span className="dot" /> COMPLETED PROJECTS SHOWCASE
             </span>
-            <h2 className="flex-head">
-              Built for
-              <br />
-              high-stakes sites.
-            </h2>
+            <h2 className="flex-head">Built for high-stakes sites.</h2>
           </div>
           <p className="lede">
-            Scroll through our representative civil, oilfield, environmental, and marine delivery
-            scopes. Click any framed CAD blueprint to inspect full specifications.
+            Scroll through Rojel Nigeria Limited’s completed roads, institutional buildings, and
+            heavy equipment facilities. Click any card to view the full uncropped photo &amp; specs.
           </p>
         </div>
       </div>
@@ -136,16 +132,16 @@ export default function PinnedProjectReel({ onScopeProject }) {
                 }}
               >
                 <div className="reel-frame-inner">
-                  <div style={{ aspectRatio: '16 / 10', borderBottom: '2.5px solid #1E1E1E', overflow: 'hidden' }}>
+                  <div className="reel-photo-box">
                     {item.imageUrl ? (
-                      <img src={item.imageUrl} alt={item.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      <img src={item.imageUrl} alt={item.title} loading="lazy" />
                     ) : (
                       <EngineeringCadSvg type={item.cadType} />
                     )}
                   </div>
-                  <div style={{ padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 8, flex: 1 }}>
+                  <div style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 6, flex: 1 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10.5, fontWeight: 700 }}>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, fontWeight: 700 }}>
                         {item.tag}
                       </span>
                       <Maximize2 size={14} strokeWidth={2.5} />
@@ -153,7 +149,7 @@ export default function PinnedProjectReel({ onScopeProject }) {
                     <h4
                       style={{
                         fontFamily: 'var(--font-display)',
-                        fontSize: 21,
+                        fontSize: 18.5,
                         fontWeight: 800,
                         lineHeight: 1.18,
                         margin: 0,
@@ -161,7 +157,7 @@ export default function PinnedProjectReel({ onScopeProject }) {
                     >
                       {item.title}
                     </h4>
-                    <p style={{ margin: 0, fontSize: 13.5, color: 'var(--muted)', lineHeight: 1.5 }}>
+                    <p style={{ margin: 0, fontSize: 13, color: 'var(--muted)', lineHeight: 1.45 }}>
                       {item.specs}
                     </p>
                   </div>
@@ -204,9 +200,9 @@ export default function PinnedProjectReel({ onScopeProject }) {
                 <X size={15} /> Close
               </button>
             </div>
-            <div style={{ aspectRatio: '16 / 9', borderBottom: '3px solid #1E1E1E', overflow: 'hidden' }}>
+            <div style={{ height: 380, maxHeight: '52vh', background: '#141417', borderBottom: '3px solid #1E1E1E', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               {activeProject.imageUrl ? (
-                <img src={activeProject.imageUrl} alt={activeProject.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                <img src={activeProject.imageUrl} alt={activeProject.title} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
               ) : (
                 <EngineeringCadSvg type={activeProject.cadType} />
               )}

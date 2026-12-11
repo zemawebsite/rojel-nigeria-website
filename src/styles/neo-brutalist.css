@@ -976,19 +976,38 @@ a {
    ========================================================================== */
 .reel-section {
   overflow: hidden;
-  padding-bottom: 40px;
+  padding-top: 28px;
+  padding-bottom: 24px;
+}
+
+.reel-head {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  align-items: end;
+  gap: 24px;
+  margin-bottom: 12px;
+}
+
+.reel-head .flex-head {
+  font-size: clamp(32px, 4.2vw, 54px);
+  line-height: 0.98;
+}
+
+.reel-head .lede {
+  font-size: 15px;
+  line-height: 1.45;
 }
 
 .reel-viewport {
   width: 100%;
   overflow: hidden;
-  padding: 20px 0 36px;
+  padding: 10px 0 22px;
 }
 
 .reel-track {
   display: flex;
   align-items: stretch;
-  gap: 28px;
+  gap: 24px;
   padding-left: max(20px, calc((100vw - 1240px) / 2));
   padding-right: 80px;
   width: max-content;
@@ -996,12 +1015,12 @@ a {
 }
 
 .reel-chapter {
-  flex: 0 0 280px;
+  flex: 0 0 240px;
   background: var(--ink);
   color: var(--paper);
   border: var(--line);
   border-radius: 20px;
-  padding: 28px;
+  padding: 22px;
   box-shadow: var(--sh-8);
   display: flex;
   flex-direction: column;
@@ -1009,22 +1028,22 @@ a {
 }
 
 .reel-frame {
-  flex: 0 0 390px;
+  flex: 0 0 356px;
   border-radius: 18px;
   border: var(--line);
-  padding: 12px;
+  padding: 10px;
   box-shadow: var(--sh-8);
   cursor: pointer;
   transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
     box-shadow 0.25s ease;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .reel-frame:hover {
-  transform: rotate(0deg) translateY(-6px) !important;
-  box-shadow: 0 12px 0 var(--ink);
+  transform: rotate(0deg) translateY(-5px) !important;
+  box-shadow: 0 11px 0 var(--ink);
 }
 
 .reel-frame-inner {
@@ -1035,6 +1054,27 @@ a {
   display: flex;
   flex-direction: column;
   flex: 1;
+}
+
+.reel-photo-box {
+  height: 182px;
+  width: 100%;
+  background: var(--carbon);
+  border-bottom: 2.5px solid var(--ink);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.reel-photo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.reel-frame:hover .reel-photo-box img {
+  transform: scale(1.04);
 }
 
 /* Filterable Tabs + 6 Pillars + 17-Point Matrix */
@@ -1652,6 +1692,7 @@ dialog.neo-lightbox::backdrop {
     display: none;
   }
   .split-head,
+  .reel-head,
   .impact-grid,
   .maker-grid,
   .faq-grid,

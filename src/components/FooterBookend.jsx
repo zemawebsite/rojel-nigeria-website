@@ -93,9 +93,6 @@ export default function FooterBookend({ onNavigate, onOpenAdmin }) {
               <a href={`mailto:${company.primaryEmail}`} className="foot-pill">
                 <Mail size={14} /> {company.primaryEmail}
               </a>
-              <a href={`mailto:${company.associateEmail}`} className="foot-pill">
-                <Mail size={14} /> {company.associateEmail}
-              </a>
               <button
                 type="button"
                 className="foot-pill"
