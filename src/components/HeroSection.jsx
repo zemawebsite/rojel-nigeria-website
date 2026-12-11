@@ -8,11 +8,11 @@ import { COMPANY } from '../data/rojelData';
 gsap.registerPlugin(ScrollTrigger);
 
 const INITIAL_STICKERS = [
-  { id: 's1', text: '#17-COMPETENCES', bg: '#F5C400', fg: '#1E1E1E', x: 78, y: 18, rot: 6 },
-  { id: 's2', text: 'EPC TURNKEY', bg: '#1E1E1E', fg: '#F5C400', x: 82, y: 74, rot: -5 },
-  { id: 's3', text: 'ONSHORE • SWAMP', bg: '#FFFFFF', fg: '#1E1E1E', x: 10, y: 76, rot: 4 },
-  { id: 's4', text: 'STRUCTURAL STEEL', bg: '#FFE7A5', fg: '#1E1E1E', x: 74, y: 84, rot: -3 },
-  { id: 's5', text: 'OFFSHORE MARINE', bg: '#EEF0F4', fg: '#1E1E1E', x: 12, y: 58, rot: -7 },
+  { id: 's1', text: '#17-COMPETENCES', bg: '#F5C400', fg: '#1E1E1E', x: 83, y: 16, rot: 5 },
+  { id: 's2', text: 'EPC TURNKEY', bg: '#1E1E1E', fg: '#F5C400', x: 84, y: 78, rot: -5 },
+  { id: 's3', text: 'ONSHORE • SWAMP', bg: '#FFFFFF', fg: '#1E1E1E', x: 3, y: 78, rot: 4 },
+  { id: 's4', text: 'STRUCTURAL STEEL', bg: '#FFE7A5', fg: '#1E1E1E', x: 75, y: 88, rot: -3 },
+  { id: 's5', text: 'OFFSHORE MARINE', bg: '#EEF0F4', fg: '#1E1E1E', x: 2, y: 60, rot: -6 },
 ];
 
 export default function HeroSection({ onNavigate }) {
@@ -81,37 +81,52 @@ export default function HeroSection({ onNavigate }) {
           0.48
         );
 
-      // 2. Hero Scroll-Out Parallax Scrub (brackets drift apart, core sinks gently)
-      gsap.to('#braceL', {
-        x: '-10vw',
-        rotate: -8,
-        scrollTrigger: {
-          trigger: heroRef.current,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: true,
-        },
-      });
-      gsap.to('#braceR', {
-        x: '10vw',
-        rotate: 8,
-        scrollTrigger: {
-          trigger: heroRef.current,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: true,
-        },
-      });
-      gsap.to('.hero-core', {
-        y: 90,
-        opacity: 0.18,
-        scrollTrigger: {
-          trigger: heroRef.current,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: true,
-        },
-      });
+      // 2. Hero Scroll-Out Parallax Scrub (explicit fromTo x:0 + immediateRender:false prevents mid-intro capture!)
+      gsap.fromTo(
+        '#braceL',
+        { x: 0, rotate: 0 },
+        {
+          x: '-10vw',
+          rotate: -8,
+          immediateRender: false,
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        }
+      );
+      gsap.fromTo(
+        '#braceR',
+        { x: 0, rotate: 0 },
+        {
+          x: '10vw',
+          rotate: 8,
+          immediateRender: false,
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        }
+      );
+      gsap.fromTo(
+        '.hero-core',
+        { y: 0, opacity: 1 },
+        {
+          y: 90,
+          opacity: 0.18,
+          immediateRender: false,
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        }
+      );
     }, heroRef);
 
     // 3. Draggable Throw-Physics Engineering Stickers (Vanilla rAF physics!)

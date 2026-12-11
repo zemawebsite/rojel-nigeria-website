@@ -160,7 +160,7 @@ export default function ProjectBriefBuilder({ briefState, setBriefState }) {
             </div>
 
             <div className="neo-field">
-              <label>Operating Terrain</label>
+              <span className="neo-field-label">Operating Terrain</span>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                 {TERRAINS.map((ter) => (
                   <button
@@ -177,7 +177,7 @@ export default function ProjectBriefBuilder({ briefState, setBriefState }) {
             </div>
 
             <div className="neo-field">
-              <label>Nearest Mobilization Hub</label>
+              <span className="neo-field-label">Nearest Mobilization Hub</span>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                 {HUBS.map((hub) => (
                   <button
