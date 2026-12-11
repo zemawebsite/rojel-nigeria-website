@@ -2,16 +2,32 @@ import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight, Maximize2, X } from 'lucide-react';
-import { REEL_PROJECTS } from '../data/rojelData';
 import { EngineeringCadSvg } from './RojelArtwork';
+import { useSiteContent } from '../context/SiteContentContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const CHAPTER_HEADERS = [
+  { type: 'chapter', tag: 'CHAPTER 01', title: 'Civil & Transport', subtitle: 'Highways, bridges & urban buildings' },
+  { type: 'chapter', tag: 'CHAPTER 02', title: 'Oilfield & Swamp EPC', subtitle: 'Delta rigs, pads & containment' },
+  { type: 'chapter', tag: 'CHAPTER 03', title: 'Marine & Offshore Steel', subtitle: 'Jetties, dredging & flow-lines' },
+];
+
 export default function PinnedProjectReel({ onScopeProject }) {
+  const { content } = useSiteContent();
   const wrapRef = useRef(null);
   const trackRef = useRef(null);
   const dialogRef = useRef(null);
   const [activeProject, setActiveProject] = useState(null);
+
+  // Interleave chapter markers cleanly with dynamic CMS projects
+  const reelItems = [];
+  content.projects.forEach((proj, idx) => {
+    if (idx === 0) reelItems.push(CHAPTER_HEADERS[0]);
+    if (idx === 2) reelItems.push(CHAPTER_HEADERS[1]);
+    if (idx === 4) reelItems.push(CHAPTER_HEADERS[2]);
+    reelItems.push({ ...proj, type: 'card' });
+  });
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -76,7 +92,7 @@ export default function PinnedProjectReel({ onScopeProject }) {
 
       <div className="reel-viewport">
         <div ref={trackRef} className="reel-track">
-          {REEL_PROJECTS.map((item, idx) =>
+          {reelItems.map((item, idx) =>
             item.type === 'chapter' ? (
               <div key={`ch-${idx}`} className="reel-chapter">
                 <span className="mono-tag is-dark">{item.tag}</span>
@@ -120,8 +136,12 @@ export default function PinnedProjectReel({ onScopeProject }) {
                 }}
               >
                 <div className="reel-frame-inner">
-                  <div style={{ aspectRatio: '16 / 10', borderBottom: '2.5px solid #1E1E1E' }}>
-                    <EngineeringCadSvg type={item.cadType} />
+                  <div style={{ aspectRatio: '16 / 10', borderBottom: '2.5px solid #1E1E1E', overflow: 'hidden' }}>
+                    {item.imageUrl ? (
+                      <img src={item.imageUrl} alt={item.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    ) : (
+                      <EngineeringCadSvg type={item.cadType} />
+                    )}
                   </div>
                   <div style={{ padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 8, flex: 1 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
@@ -184,8 +204,12 @@ export default function PinnedProjectReel({ onScopeProject }) {
                 <X size={15} /> Close
               </button>
             </div>
-            <div style={{ aspectRatio: '16 / 9', borderBottom: '3px solid #1E1E1E' }}>
-              <EngineeringCadSvg type={activeProject.cadType} />
+            <div style={{ aspectRatio: '16 / 9', borderBottom: '3px solid #1E1E1E', overflow: 'hidden' }}>
+              {activeProject.imageUrl ? (
+                <img src={activeProject.imageUrl} alt={activeProject.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              ) : (
+                <EngineeringCadSvg type={activeProject.cadType} />
+              )}
             </div>
             <div style={{ padding: 26, display: 'flex', flexDirection: 'column', gap: 14 }}>
               <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 28, fontWeight: 800, margin: 0 }}>

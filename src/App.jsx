@@ -14,34 +14,19 @@ import ProjectBriefBuilder from './components/ProjectBriefBuilder';
 import RegionalOffices from './components/RegionalOffices';
 import FaqAndPitch from './components/FaqAndPitch';
 import FooterBookend from './components/FooterBookend';
-import { ALL_17_COMPETENCES } from './data/rojelData';
+import AdminDashboard from './components/AdminDashboard';
+import { useSiteContent } from './context/SiteContentContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const MARQUEE_DARK = [
-  'Civil Works & Design',
-  'Road & Bridge Construction',
-  'Swamp Oil Drilling Pads',
-  'Shoreline Protection & Dredging',
-  'Structural Steel Fabrication',
-  'Turnkey EPC Contracts',
-];
-
-const MARQUEE_GOLD = [
-  'Rojel Nigeria Limited',
-  'Engineers • Manufacturers • Merchants',
-  'Major Construction Works & Engineering',
-  'Enugu • Port Harcourt • Abuja',
-  'Built to Endure',
-];
-
-export default function App() {
+function LandingPage({ onOpenAdmin }) {
+  const { content } = useSiteContent();
   const lenisRef = useRef(null);
   const [briefState, setBriefState] = useState({
     name: '',
     org: '',
     contact: '',
-    discipline: ALL_17_COMPETENCES[16].text, // EPC Contract Services default
+    discipline: content.competences[content.competences.length - 1]?.text || 'EPC Contract Services',
     terrain: 'Onshore',
     hub: 'Enugu (HQ)',
     notes: '',
@@ -51,7 +36,6 @@ export default function App() {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
 
-    // 1. Lenis Smooth Scroll synced to GSAP ticker (exact DevFest choreography!)
     const lenis = new Lenis({
       lerp: 0.1,
       smoothWheel: true,
@@ -65,7 +49,6 @@ export default function App() {
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
-    // 2. Scroll-Scrubbed Variable Font Weight on every .flex-head (wght: 240 -> 800!)
     const heads = gsap.utils.toArray('.flex-head');
     const triggers = heads.map((el) => {
       const obj = { w: 260 };
@@ -119,24 +102,58 @@ export default function App() {
       <Navbar onNavigate={scrollToSection} />
       <main>
         <HeroSection onNavigate={scrollToSection} />
-        <MarqueeRibbon items={MARQUEE_DARK} variant="dark" />
+        <MarqueeRibbon items={content.marqueeDark} variant="dark" />
         <FlagshipTiltCards onSelectDiscipline={handleSelectDiscipline} />
         <ImpactMetricsBand />
         <PinnedProjectReel
           onScopeProject={(title, terrain) =>
-            handleSelectDiscipline(ALL_17_COMPETENCES[16].text, terrain.includes('Swamp') ? 'Swamp / Delta' : terrain.includes('Offshore') ? 'Offshore / Marine' : 'Onshore')
+            handleSelectDiscipline(
+              content.competences[content.competences.length - 1]?.text || 'EPC Contract Services',
+              terrain.includes('Swamp')
+                ? 'Swamp / Delta'
+                : terrain.includes('Offshore')
+                  ? 'Offshore / Marine'
+                  : 'Onshore'
+            )
           }
         />
-        <CompetencesSection
-          onSelectCompetence={(comp) => handleSelectDiscipline(comp)}
-        />
-        <MarqueeRibbon items={MARQUEE_GOLD} variant="gold" />
+        <CompetencesSection onSelectCompetence={(comp) => handleSelectDiscipline(comp)} />
+        <MarqueeRibbon items={content.marqueeGold} variant="gold" />
         <LeadershipAndRoadmap />
         <ProjectBriefBuilder briefState={briefState} setBriefState={setBriefState} />
         <RegionalOffices />
         <FaqAndPitch onNavigate={scrollToSection} />
       </main>
-      <FooterBookend onNavigate={scrollToSection} />
+      <FooterBookend onNavigate={scrollToSection} onOpenAdmin={onOpenAdmin} />
     </>
   );
+}
+
+export default function App() {
+  const [route, setRoute] = useState(() =>
+    window.location.pathname.startsWith('/admin') ? 'admin' : 'home'
+  );
+
+  useEffect(() => {
+    const onPop = () => {
+      setRoute(window.location.pathname.startsWith('/admin') ? 'admin' : 'home');
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  const goTo = (target) => {
+    const nextPath = target === 'admin' ? '/admin' : '/';
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({}, '', nextPath);
+    }
+    setRoute(target);
+    window.scrollTo(0, 0);
+  };
+
+  if (route === 'admin') {
+    return <AdminDashboard onExitAdmin={() => goTo('home')} />;
+  }
+
+  return <LandingPage onOpenAdmin={() => goTo('admin')} />;
 }

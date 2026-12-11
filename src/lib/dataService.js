@@ -1,0 +1,354 @@
+import { createClient } from '@supabase/supabase-js';
+import {
+  ALL_17_COMPETENCES,
+  COMPANY,
+  EPC_ROADMAP,
+  FAQS,
+  FLAGSHIP_TERRAIN_CARDS,
+  REEL_PROJECTS,
+  REGIONAL_OFFICES,
+  SERVICE_PILLARS,
+} from '../data/rojelData';
+
+const STORAGE_KEY_CONTENT = 'rojel_cms_site_content_v1';
+const STORAGE_KEY_INQUIRIES = 'rojel_cms_inquiries_v1';
+
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL?.trim() || '';
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim() || '';
+const CLOUDFLARE_API_URL = (import.meta.env.VITE_CLOUDFLARE_API_URL?.trim() || '').replace(/\/$/, '');
+
+export const supabase =
+  SUPABASE_URL && SUPABASE_ANON_KEY
+    ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
+
+export const BACKEND_STATUS = {
+  cloudflareConfigured: Boolean(CLOUDFLARE_API_URL),
+  cloudflareUrl: CLOUDFLARE_API_URL,
+  supabaseConfigured: Boolean(supabase),
+  supabaseUrl: SUPABASE_URL,
+  activeMode:
+    CLOUDFLARE_API_URL && supabase
+      ? 'Cloudflare D1 + Supabase Hybrid'
+      : CLOUDFLARE_API_URL
+        ? 'Cloudflare D1 Edge API'
+        : supabase
+          ? 'Supabase Postgres + Auth'
+          : 'Local Live Preview Mode',
+};
+
+export function getDefaultSiteContent() {
+  return {
+    company: {
+      shortName: COMPANY.shortName,
+      fullName: COMPANY.fullName,
+      tagline: COMPANY.tagline,
+      specialization: COMPANY.specialization,
+      heroWordmark: 'ROJEL',
+      heroSubtitle:
+        'Delivering high-impact road & bridge construction, swamp oil drilling pads, marine jetties, shoreline dredging, structural steel fabrication, and turnkey EPC contracts across Nigeria.',
+      primaryPhone: COMPANY.primaryPhone,
+      primaryPhoneFormatted: COMPANY.primaryPhoneFormatted,
+      primaryEmail: COMPANY.primaryEmail,
+      associateEmail: COMPANY.associateEmail,
+      headOfficeAddress: COMPANY.headOfficeAddress,
+    },
+    marqueeDark: [
+      'Civil Works & Design',
+      'Road & Bridge Construction',
+      'Swamp Oil Drilling Pads',
+      'Shoreline Protection & Dredging',
+      'Structural Steel Fabrication',
+      'Turnkey EPC Contracts',
+    ],
+    marqueeGold: [
+      'Rojel Nigeria Limited',
+      'Engineers • Manufacturers • Merchants',
+      'Major Construction Works & Engineering',
+      'Enugu • Port Harcourt • Abuja',
+      'Built to Endure',
+    ],
+    leadership: COMPANY.leadership,
+    flagshipCards: FLAGSHIP_TERRAIN_CARDS,
+    servicePillars: SERVICE_PILLARS,
+    competences: ALL_17_COMPETENCES,
+    projects: REEL_PROJECTS.filter((p) => p.type === 'card'),
+    roadmap: EPC_ROADMAP,
+    offices: REGIONAL_OFFICES,
+    faqs: FAQS,
+    featureFlags: {
+      showPortHarcourtAndAbuja: true,
+      enablePublicBriefInbox: true,
+      enableClientPortalModule: false,
+      enableEquipmentFleetModule: false,
+      enableDocumentVaultModule: false,
+      enableCareersModule: false,
+      enableNewsBlogModule: false,
+    },
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+export function getDefaultInquiries() {
+  return [
+    {
+      id: 'inq-seed-1',
+      name: 'Engr. Emeka Nwosu',
+      org: 'South-East Infrastructure Agency',
+      contact: 'e.nwosu@infrastructure.ng',
+      discipline: 'Bridge Construction',
+      terrain: 'Onshore',
+      hub: 'Enugu (HQ)',
+      notes: 'Requesting pre-qualification documents and technical proposal for dual-span concrete bridge.',
+      status: 'New',
+      createdAt: new Date(Date.now() - 86400000 * 2).toISOString(),
+    },
+    {
+      id: 'inq-seed-2',
+      name: 'Chidi Obioma',
+      org: 'Delta Upstream Partners',
+      contact: '+234 803 555 0194',
+      discipline: 'Land and swamp oil Drilling Location Preparation',
+      terrain: 'Swamp / Delta',
+      hub: 'Port Harcourt',
+      notes: 'Swamp rig pad stabilization, waste pit lining, and overhead storage tank civil works.',
+      status: 'Reviewing',
+      createdAt: new Date(Date.now() - 86400000 * 5).toISOString(),
+    },
+  ];
+}
+
+/* ---------------- READ / WRITE SITE CONTENT ---------------- */
+export async function fetchSiteContent() {
+  // 1. Prefer Cloudflare D1 Edge API for ultra-fast public reads when configured
+  if (CLOUDFLARE_API_URL) {
+    try {
+      const res = await fetch(`${CLOUDFLARE_API_URL}/api/site-content`);
+      if (res.ok) {
+        const json = await res.json();
+        if (json?.content) return { ...getDefaultSiteContent(), ...json.content };
+      }
+    } catch {
+      // Fall through to Supabase / local cache
+    }
+  }
+
+  // 2. Fallback to Supabase Postgres when configured
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('site_content')
+        .select('payload')
+        .eq('slug', 'main')
+        .maybeSingle();
+      if (!error && data?.payload) {
+        return { ...getDefaultSiteContent(), ...data.payload };
+      }
+    } catch {
+      // Fall through to local storage
+    }
+  }
+
+  // 3. Instant Local Live Mode
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_CONTENT);
+    if (raw) {
+      return { ...getDefaultSiteContent(), ...JSON.parse(raw) };
+    }
+  } catch {
+    // ignore corrupted local storage
+  }
+  return getDefaultSiteContent();
+}
+
+export async function saveSiteContent(nextContent, accessToken = null) {
+  const stamped = { ...nextContent, updatedAt: new Date().toISOString() };
+  const results = { local: false, cloudflare: 'skipped', supabase: 'skipped' };
+
+  // Always update local cache so UI updates instantaneously
+  try {
+    localStorage.setItem(STORAGE_KEY_CONTENT, JSON.stringify(stamped));
+    results.local = true;
+  } catch {
+    results.local = false;
+  }
+
+  // Sync to Cloudflare D1 Worker API if configured
+  if (CLOUDFLARE_API_URL) {
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+      const res = await fetch(`${CLOUDFLARE_API_URL}/api/site-content`, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify({ content: stamped }),
+      });
+      results.cloudflare = res.ok ? 'synced' : `error (${res.status})`;
+    } catch {
+      results.cloudflare = 'offline';
+    }
+  }
+
+  // Sync to Supabase Postgres if configured
+  if (supabase) {
+    try {
+      const { error } = await supabase
+        .from('site_content')
+        .upsert({ slug: 'main', payload: stamped, updated_at: stamped.updatedAt }, { onConflict: 'slug' });
+      results.supabase = error ? `error (${error.message})` : 'synced';
+    } catch {
+      results.supabase = 'offline';
+    }
+  }
+
+  return { content: stamped, results };
+}
+
+/* ---------------- PROJECT INQUIRIES / BRIEF INBOX ---------------- */
+export async function fetchInquiries(accessToken = null) {
+  if (CLOUDFLARE_API_URL) {
+    try {
+      const headers = accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
+      const res = await fetch(`${CLOUDFLARE_API_URL}/api/inquiries`, { headers });
+      if (res.ok) {
+        const json = await res.json();
+        if (Array.isArray(json?.inquiries)) return json.inquiries;
+      }
+    } catch {
+      // fall through
+    }
+  }
+
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('project_inquiries')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (!error && Array.isArray(data)) {
+        return data.map((row) => ({
+          id: row.id,
+          name: row.client_name,
+          org: row.organization,
+          contact: row.contact_info,
+          discipline: row.discipline,
+          terrain: row.terrain,
+          hub: row.preferred_hub,
+          notes: row.notes,
+          status: row.status || 'New',
+          createdAt: row.created_at,
+        }));
+      }
+    } catch {
+      // fall through
+    }
+  }
+
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_INQUIRIES);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // ignore
+  }
+  const seeded = getDefaultInquiries();
+  try {
+    localStorage.setItem(STORAGE_KEY_INQUIRIES, JSON.stringify(seeded));
+  } catch {
+    // ignore
+  }
+  return seeded;
+}
+
+export async function createInquiry(entry) {
+  const newItem = {
+    id: `inq-${Date.now()}`,
+    name: entry.name || 'Unnamed Client',
+    org: entry.org || 'Independent / Organization',
+    contact: entry.contact || '',
+    discipline: entry.discipline || 'EPC Contract Services',
+    terrain: entry.terrain || 'Onshore',
+    hub: entry.hub || 'Enugu (HQ)',
+    notes: entry.notes || '',
+    status: 'New',
+    createdAt: new Date().toISOString(),
+  };
+
+  // Persist locally
+  try {
+    const current = JSON.parse(localStorage.getItem(STORAGE_KEY_INQUIRIES) || 'null') || getDefaultInquiries();
+    const updated = [newItem, ...current];
+    localStorage.setItem(STORAGE_KEY_INQUIRIES, JSON.stringify(updated));
+  } catch {
+    // ignore
+  }
+
+  // Send to Cloudflare D1 Worker API if configured
+  if (CLOUDFLARE_API_URL) {
+    try {
+      await fetch(`${CLOUDFLARE_API_URL}/api/inquiries`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newItem),
+      });
+    } catch {
+      // ignore
+    }
+  }
+
+  // Send to Supabase Postgres if configured
+  if (supabase) {
+    try {
+      await supabase.from('project_inquiries').insert({
+        client_name: newItem.name,
+        organization: newItem.org,
+        contact_info: newItem.contact,
+        discipline: newItem.discipline,
+        terrain: newItem.terrain,
+        preferred_hub: newItem.hub,
+        notes: newItem.notes,
+        status: newItem.status,
+      });
+    } catch {
+      // ignore
+    }
+  }
+
+  return newItem;
+}
+
+export async function updateInquiryStatus(id, status, accessToken = null) {
+  try {
+    const current = JSON.parse(localStorage.getItem(STORAGE_KEY_INQUIRIES) || '[]');
+    const updated = current.map((it) => (it.id === id ? { ...it, status } : it));
+    localStorage.setItem(STORAGE_KEY_INQUIRIES, JSON.stringify(updated));
+  } catch {
+    // ignore
+  }
+
+  if (CLOUDFLARE_API_URL) {
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+      await fetch(`${CLOUDFLARE_API_URL}/api/inquiries/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({ status }),
+      });
+    } catch {
+      // ignore
+    }
+  }
+
+  if (supabase) {
+    try {
+      await supabase.from('project_inquiries').update({ status }).eq('id', id);
+    } catch {
+      // ignore
+    }
+  }
+}
+
+export function resetLocalCms() {
+  localStorage.removeItem(STORAGE_KEY_CONTENT);
+  return getDefaultSiteContent();
+}

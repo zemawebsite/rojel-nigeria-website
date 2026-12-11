@@ -1,8 +1,9 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
-import { FAQS } from '../data/rojelData';
+import { useSiteContent } from '../context/SiteContentContext';
 
 export default function FaqAndPitch({ onNavigate }) {
+  const { content } = useSiteContent();
   return (
     <section id="faq" className="section section-bordered bg-steel">
       <div className="container">
@@ -58,7 +59,7 @@ export default function FaqAndPitch({ onNavigate }) {
           </div>
 
           <div className="qa-list">
-            {FAQS.map((item, idx) => (
+            {content.faqs.map((item, idx) => (
               <details key={item.q} className="qa" open={idx === 0}>
                 <summary>
                   <span>{item.q}</span>

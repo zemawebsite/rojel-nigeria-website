@@ -1,7 +1,8 @@
 import React, { useEffect, useRef } from 'react';
-import { COMPANY, EPC_ROADMAP } from '../data/rojelData';
+import { useSiteContent } from '../context/SiteContentContext';
 
 export default function LeadershipAndRoadmap() {
+  const { content } = useSiteContent();
   const lanyardRefs = useRef([]);
   const physRef = useRef([]);
 
@@ -10,9 +11,9 @@ export default function LeadershipAndRoadmap() {
     if (prefersReduced) return;
 
     // DevFest-exact damped spring pendulum physics (v += -a * 0.012; v *= 0.965; a += v)
-    physRef.current = COMPANY.leadership.map((_, i) => ({
-      a: i === 0 ? 0.08 : -0.07,
-      v: i === 0 ? 0.012 : -0.01,
+    physRef.current = content.leadership.map((_, i) => ({
+      a: i % 2 === 0 ? 0.08 : -0.07,
+      v: i % 2 === 0 ? 0.012 : -0.01,
     }));
 
     let rafId;
@@ -30,7 +31,7 @@ export default function LeadershipAndRoadmap() {
     };
     rafId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(rafId);
-  }, []);
+  }, [content.leadership.length]);
 
   const kick = (idx, force) => {
     if (physRef.current[idx]) {
@@ -63,7 +64,7 @@ export default function LeadershipAndRoadmap() {
         <div className="rail-wrap">
           <div className="rail-bar" aria-hidden="true" />
           <div className="lanyards">
-            {COMPANY.leadership.map((leader, idx) => (
+            {content.leadership.map((leader, idx) => (
               <div
                 key={leader.name}
                 ref={(el) => {
@@ -141,7 +142,7 @@ export default function LeadershipAndRoadmap() {
         </div>
 
         <div className="ep-stack">
-          {EPC_ROADMAP.map((stage) => (
+          {content.roadmap.map((stage) => (
             <div key={stage.num} className="ep-card">
               <div className="ep-chip" style={{ background: stage.chipBg }}>
                 {stage.num}

@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight, Compass } from 'lucide-react';
 import { InteractiveRojelCube, SteelBracket } from './RojelArtwork';
-import { COMPANY } from '../data/rojelData';
+import { useSiteContent } from '../context/SiteContentContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,6 +16,8 @@ const INITIAL_STICKERS = [
 ];
 
 export default function HeroSection({ onNavigate }) {
+  const { content } = useSiteContent();
+  const { company } = content;
   const heroRef = useRef(null);
   const stickersRef = useRef([]);
 
@@ -222,7 +224,7 @@ export default function HeroSection({ onNavigate }) {
     };
   }, []);
 
-  const word = 'ROJEL';
+  const word = company.heroWordmark || 'ROJEL';
 
   return (
     <section id="top" ref={heroRef} className="hero">
@@ -268,14 +270,12 @@ export default function HeroSection({ onNavigate }) {
           </h1>
 
           <div className="hero-pills">
-            <span className="id-pill">NIGERIA LIMITED</span>
-            <span className="id-pill is-gold">MAJOR CONSTRUCTION &amp; ENGINEERING</span>
+            <span className="id-pill">{company.fullName.toUpperCase()}</span>
+            <span className="id-pill is-gold">{company.specialization.toUpperCase()}</span>
           </div>
 
           <p className="lede hero-lede">
-            <strong>{COMPANY.tagline}</strong> — Delivering high-impact road &amp; bridge construction,
-            swamp oil drilling pads, marine jetties, shoreline dredging, structural steel fabrication,
-            and turnkey EPC contracts across Nigeria.
+            <strong>{company.tagline}</strong> — {company.heroSubtitle}
           </p>
 
           <div className="status-pills">

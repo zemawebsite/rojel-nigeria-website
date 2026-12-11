@@ -1,12 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useSiteContent } from '../context/SiteContentContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function ImpactMetricsBand() {
+  const { content } = useSiteContent();
+  const targetCount = content.competences.length;
   const secRef = useRef(null);
-  const [count, setCount] = useState(17);
+  const [count, setCount] = useState(targetCount);
+
+  useEffect(() => {
+    setCount(targetCount);
+  }, [targetCount]);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -15,7 +22,7 @@ export default function ImpactMetricsBand() {
     const obj = { val: 0 };
     const ctx = gsap.context(() => {
       gsap.to(obj, {
-        val: 17,
+        val: targetCount,
         duration: 1.4,
         ease: 'power3.out',
         onUpdate: () => setCount(Math.round(obj.val)),
@@ -27,7 +34,7 @@ export default function ImpactMetricsBand() {
       });
     }, secRef);
     return () => ctx.revert();
-  }, []);
+  }, [targetCount]);
 
   return (
     <section id="impact" ref={secRef} className="section section-bordered bg-butter">
@@ -50,7 +57,7 @@ export default function ImpactMetricsBand() {
           <div className="stat-tiles">
             <div className="stat-tile">
               <div className="stat-bar" />
-              <div className="stat-val">3</div>
+              <div className="stat-val">{content.offices.length}</div>
               <div className="stat-lbl">REGIONAL HUBS</div>
               <div className="stat-sub">Enugu Head Office, Port Harcourt &amp; Abuja operations</div>
             </div>

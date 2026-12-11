@@ -1,8 +1,12 @@
 import React from 'react';
 import { ExternalLink, MapPin, Phone } from 'lucide-react';
-import { REGIONAL_OFFICES } from '../data/rojelData';
+import { useSiteContent } from '../context/SiteContentContext';
 
 export default function RegionalOffices() {
+  const { content } = useSiteContent();
+  const visibleOffices = content.featureFlags?.showPortHarcourtAndAbuja === false
+    ? content.offices.filter((o) => o.featured)
+    : content.offices;
   return (
     <section id="offices" className="section section-bordered bg-sand">
       <div className="container">
@@ -24,7 +28,7 @@ export default function RegionalOffices() {
         </div>
 
         <div className="offices-grid">
-          {REGIONAL_OFFICES.map((office) => (
+          {visibleOffices.map((office) => (
             <article
               key={office.id}
               className={`office-card ${office.featured ? 'is-featured' : ''}`}

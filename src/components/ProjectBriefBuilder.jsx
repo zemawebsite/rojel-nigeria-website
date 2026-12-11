@@ -1,18 +1,35 @@
 import React, { useState } from 'react';
 import { Check, Download, Mail, Phone, Send } from 'lucide-react';
-import { ALL_17_COMPETENCES, COMPANY } from '../data/rojelData';
 import { RojelLogo } from './RojelArtwork';
+import { useSiteContent } from '../context/SiteContentContext';
 
 const TERRAINS = ['Onshore', 'Swamp / Delta', 'Offshore / Marine'];
 const HUBS = ['Enugu (HQ)', 'Port Harcourt', 'Abuja, FCT'];
 
 export default function ProjectBriefBuilder({ briefState, setBriefState }) {
+  const { content, submitProjectInquiry } = useSiteContent();
+  const { company, competences } = content;
   const [copied, setCopied] = useState(false);
+  const [submittedNotice, setSubmittedNotice] = useState(false);
 
   const update = (key, val) => setBriefState((prev) => ({ ...prev, [key]: val }));
 
-  const handleDispatch = (e) => {
+  const handleDispatch = async (e) => {
     e.preventDefault();
+    await submitProjectInquiry({
+      name: briefState.name,
+      org: briefState.org,
+      contact: briefState.contact,
+      discipline: briefState.discipline,
+      terrain: briefState.terrain,
+      hub: briefState.hub,
+      notes: briefState.notes,
+    });
+    setSubmittedNotice(true);
+    setTimeout(() => setSubmittedNotice(false), 5000);
+  };
+
+  const handleEmailLaunch = () => {
     const subject = encodeURIComponent(
       `[Project Inquiry] ${briefState.discipline} — ${briefState.org || briefState.name || 'New Client'}`
     );
@@ -27,7 +44,7 @@ export default function ProjectBriefBuilder({ briefState, setBriefState }) {
         `Preferred Rojel Hub: ${briefState.hub}\n\n` +
         `Project Notes:\n${briefState.notes || 'Please contact us to discuss tender scope and mobilization.'}\n`
     );
-    window.location.href = `mailto:${COMPANY.primaryEmail}?cc=${COMPANY.associateEmail}&subject=${subject}&body=${body}`;
+    window.location.href = `mailto:${company.primaryEmail}?cc=${company.associateEmail}&subject=${subject}&body=${body}`;
   };
 
   const handleDownloadCard = () => {
@@ -80,11 +97,11 @@ export default function ProjectBriefBuilder({ briefState, setBriefState }) {
 
     ctx.fillStyle = '#FFFFFF';
     ctx.font = '24px sans-serif';
-    ctx.fillText(`${COMPANY.primaryPhoneFormatted}  •  ${COMPANY.primaryEmail}`, 88, 514);
+    ctx.fillText(`${company.primaryPhoneFormatted}  •  ${company.primaryEmail}`, 88, 514);
     ctx.font = '20px sans-serif';
     ctx.fillStyle = '#D4D4D8';
-    ctx.fillText(`Associate Desk: ${COMPANY.associateEmail}`, 88, 552);
-    ctx.fillText(COMPANY.headOfficeAddress, 88, 592);
+    ctx.fillText(`Associate Desk: ${company.associateEmail}`, 88, 552);
+    ctx.fillText(company.headOfficeAddress, 88, 592);
 
     const a = document.createElement('a');
     a.download = `rojel-project-brief-${Date.now()}.png`;
@@ -94,7 +111,7 @@ export default function ProjectBriefBuilder({ briefState, setBriefState }) {
 
   const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(`${COMPANY.primaryEmail}, ${COMPANY.associateEmail}`);
+      await navigator.clipboard.writeText(`${company.primaryEmail}, ${company.associateEmail}`);
       setCopied(true);
       setTimeout(() => setCopied(false), 2200);
     } catch {
@@ -144,14 +161,26 @@ export default function ProjectBriefBuilder({ briefState, setBriefState }) {
             </div>
 
             <div className="neo-field">
-              <label htmlFor="brief-discipline">Primary Engineering Competence (All 17)</label>
+              <label htmlFor="brief-contact">Email or Phone Number</label>
+              <input
+                id="brief-contact"
+                className="neo-input"
+                type="text"
+                placeholder="name@company.com or 0803..."
+                value={briefState.contact}
+                onChange={(e) => update('contact', e.target.value)}
+              />
+            </div>
+
+            <div className="neo-field">
+              <label htmlFor="brief-discipline">Primary Engineering Competence ({competences.length})</label>
               <select
                 id="brief-discipline"
                 className="neo-select"
                 value={briefState.discipline}
                 onChange={(e) => update('discipline', e.target.value)}
               >
-                {ALL_17_COMPETENCES.map((c) => (
+                {competences.map((c) => (
                   <option key={c.num} value={c.text}>
                     {c.num}. {c.text}
                   </option>
@@ -204,9 +233,33 @@ export default function ProjectBriefBuilder({ briefState, setBriefState }) {
               />
             </div>
 
+            {submittedNotice && (
+              <div
+                style={{
+                  background: '#10B981',
+                  color: '#FFFFFF',
+                  border: '3px solid #1E1E1E',
+                  borderRadius: 14,
+                  padding: '12px 16px',
+                  fontWeight: 700,
+                  boxShadow: '0 4px 0 #1E1E1E',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 12,
+                  flexWrap: 'wrap',
+                }}
+              >
+                <span>✓ Project brief saved to Rojel Admin Inbox!</span>
+                <button type="button" className="btn btn-sm" onClick={handleEmailLaunch}>
+                  Also Open Email App
+                </button>
+              </div>
+            )}
+
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 4 }}>
               <button type="submit" className="btn btn-gold">
-                <Send size={15} /> Dispatch Brief via Email
+                <Send size={15} /> Submit Brief to Rojel Desk
               </button>
               <button type="button" className="btn" onClick={handleDownloadCard}>
                 <Download size={15} /> Save Brief Card (PNG)
@@ -266,22 +319,22 @@ export default function ProjectBriefBuilder({ briefState, setBriefState }) {
                   DIRECT ENGINEERING DESK
                 </span>
                 <a
-                  href={`tel:${COMPANY.primaryPhone}`}
+                  href={`tel:${company.primaryPhone}`}
                   style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontWeight: 700, fontSize: 15 }}
                 >
-                  <Phone size={15} color="#F5C400" /> {COMPANY.primaryPhoneFormatted} ({COMPANY.primaryPhone})
+                  <Phone size={15} color="#F5C400" /> {company.primaryPhoneFormatted} ({company.primaryPhone})
                 </a>
                 <a
-                  href={`mailto:${COMPANY.primaryEmail}`}
+                  href={`mailto:${company.primaryEmail}`}
                   style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13.5, color: '#E4E4E7' }}
                 >
-                  <Mail size={14} color="#F5C400" /> {COMPANY.primaryEmail}
+                  <Mail size={14} color="#F5C400" /> {company.primaryEmail}
                 </a>
                 <a
-                  href={`mailto:${COMPANY.associateEmail}`}
+                  href={`mailto:${company.associateEmail}`}
                   style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13.5, color: '#E4E4E7', wordBreak: 'break-all' }}
                 >
-                  <Mail size={14} color="#F5C400" /> {COMPANY.associateEmail}
+                  <Mail size={14} color="#F5C400" /> {company.associateEmail}
                 </a>
               </div>
 

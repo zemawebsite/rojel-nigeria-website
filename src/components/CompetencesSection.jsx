@@ -7,11 +7,8 @@ import {
   HardHat,
   Leaf,
 } from 'lucide-react';
-import {
-  ALL_17_COMPETENCES,
-  FILTER_TABS,
-  SERVICE_PILLARS,
-} from '../data/rojelData';
+import { FILTER_TABS } from '../data/rojelData';
+import { useSiteContent } from '../context/SiteContentContext';
 
 const PILLAR_ICONS = {
   'civil-transport': HardHat,
@@ -23,17 +20,18 @@ const PILLAR_ICONS = {
 };
 
 export default function CompetencesSection({ onSelectCompetence }) {
+  const { content } = useSiteContent();
   const [activeTab, setActiveTab] = useState('all');
 
   const visiblePillars =
     activeTab === 'all'
-      ? SERVICE_PILLARS
-      : SERVICE_PILLARS.filter((p) => p.category === activeTab);
+      ? content.servicePillars
+      : content.servicePillars.filter((p) => p.category === activeTab);
 
   const visibleSchedule =
     activeTab === 'all'
-      ? ALL_17_COMPETENCES
-      : ALL_17_COMPETENCES.filter((c) => c.category === activeTab);
+      ? content.competences
+      : content.competences.filter((c) => c.category === activeTab);
 
   return (
     <section id="competences" className="section bg-cream" style={{ paddingTop: 44 }}>
