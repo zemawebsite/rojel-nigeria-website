@@ -1,0 +1,1683 @@
+/* ==========================================================================
+   ROJEL NIGERIA LIMITED — NEO-BRUTALIST TACTILE 3D DESIGN SYSTEM
+   Modeled on DevFest Enugu 2026 motion & layout DNA + Rojel Gold/Ink/Cream
+   ========================================================================== */
+
+:root {
+  --cream: #fffbef;
+  --paper: #ffffff;
+  --ink: #1e1e1e;
+  --carbon: #141417;
+  --muted: #52525b;
+  --gold: #f5c400;
+  --gold-deep: #d4a600;
+  --butter: #ffe7a5;
+  --steel: #eef0f4;
+  --sand: #f5efe0;
+  --emerald: #10b981;
+  --line: 3px solid var(--ink);
+  --line-thin: 2px solid var(--ink);
+
+  --sh-3: 0 3px 0 var(--ink);
+  --sh-5: 0 5px 0 var(--ink);
+  --sh-7: 0 7px 0 var(--ink);
+  --sh-8: 0 8px 0 var(--ink);
+  --sh-10: 0 10px 0 var(--ink);
+
+  --font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --container: min(1240px, calc(100% - 2 * clamp(18px, 4vw, 56px)));
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  overflow-x: clip;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.container {
+  width: var(--container);
+  margin-inline: auto;
+}
+
+/* ==========================================================================
+   TYPOGRAPHY & SCROLL-SCRUBBED VARIABLE HEADINGS (.flex-head)
+   ========================================================================== */
+.flex-head {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 6.2vw, 88px);
+  font-weight: 800;
+  font-variation-settings: 'wght' 800;
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+  margin: 0;
+  color: var(--ink);
+}
+
+.lede {
+  font-size: clamp(17px, 1.5vw, 20px);
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 54ch;
+  margin: 0;
+}
+
+.mono-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 7px 14px;
+  border-radius: 10px;
+  border: 2.5px solid var(--ink);
+  background: var(--gold);
+  color: var(--ink);
+  box-shadow: var(--sh-3);
+}
+
+.mono-tag.is-dark {
+  background: var(--ink);
+  color: var(--gold);
+  border-color: var(--gold);
+}
+
+.mono-tag.is-paper {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.mono-tag.is-butter {
+  background: var(--butter);
+  color: var(--ink);
+}
+
+.mono-tag .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--ink);
+  flex-shrink: 0;
+}
+
+.mono-tag.is-dark .dot {
+  background: var(--gold);
+}
+
+/* ==========================================================================
+   TACTILE MECHANICAL PUSH-BUTTONS (Exact DevFest Press Physics!)
+   ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 26px;
+  border-radius: 999px;
+  border: var(--line);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--sh-5);
+  transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.14s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.15s ease;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sh-7);
+}
+
+.btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.btn-gold {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.btn-gold:hover {
+  background: #ffd014;
+}
+
+.btn-dark {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.btn-dark:hover {
+  background: #2b2b30;
+}
+
+.btn-butter {
+  background: var(--butter);
+  color: var(--ink);
+}
+
+.btn-sm {
+  padding: 9px 18px;
+  font-size: 12px;
+  box-shadow: var(--sh-3);
+}
+
+.btn-sm:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sh-5);
+}
+
+.btn-sm:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+/* ==========================================================================
+   01. FLOATING FROSTED-CREAM PILL NAVBAR (Auto-hide on scroll down!)
+   ========================================================================== */
+@keyframes navIn {
+  from {
+    transform: translateY(-140px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.nav-outer {
+  position: fixed;
+  top: 16px;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  pointer-events: none;
+  animation: navIn 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.nav-outer.is-hidden {
+  transform: translateY(calc(-100% - 40px));
+}
+
+.nav-pill {
+  pointer-events: auto;
+  width: var(--container);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 10px 14px 10px 20px;
+  border-radius: 999px;
+  border: var(--line);
+  background: rgba(255, 251, 239, 0.86);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: var(--sh-5);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-link {
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  transition: background-color 0.16s ease, transform 0.16s ease;
+}
+
+.nav-link:hover {
+  background: var(--butter);
+  transform: translateY(-1px);
+}
+
+.nav-menu-btn {
+  display: none;
+}
+
+/* Full-screen Mobile Drawer (DevFest .sheet style!) */
+.mobile-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: var(--butter);
+  padding: 108px 24px 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transform: translateY(-105%);
+  transition: transform 0.4s cubic-bezier(0.2, 0.85, 0.2, 1);
+  border-bottom: var(--line);
+}
+
+.mobile-sheet.is-open {
+  transform: translateY(0);
+}
+
+.mobile-sheet-links {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mobile-sheet-links a {
+  font-family: var(--font-display);
+  font-size: clamp(34px, 9.5vw, 58px);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.mobile-sheet-links a:hover {
+  color: var(--gold-deep);
+}
+
+/* ==========================================================================
+   02. FRAMED CENTERPIECE HERO + GIANT GOLD BRACKETS + NATIVE 3D + PHYSICS
+   ========================================================================== */
+.hero {
+  position: relative;
+  min-height: 100svh;
+  padding: 132px 0 88px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--cream);
+}
+
+.hero-blob {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(2px);
+}
+
+.hero-blob-1 {
+  width: clamp(320px, 42vw, 600px);
+  height: clamp(320px, 42vw, 600px);
+  background: radial-gradient(circle, rgba(255, 231, 165, 0.65) 0%, rgba(255, 231, 165, 0) 70%);
+  top: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.hero-blob-2 {
+  width: 340px;
+  height: 340px;
+  background: rgba(238, 240, 244, 0.9);
+  border: 2px dashed rgba(30, 30, 30, 0.14);
+  bottom: -120px;
+  left: -80px;
+}
+
+.hero-stage {
+  position: relative;
+  z-index: 2;
+  width: var(--container);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(16px, 3vw, 44px);
+}
+
+.hero-bracket {
+  width: clamp(54px, 7.5vw, 108px);
+  height: auto;
+  filter: drop-shadow(0 8px 0 var(--ink));
+  will-change: transform;
+}
+
+.hero-core {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+  will-change: transform, opacity;
+}
+
+.hero-wordmark {
+  font-family: var(--font-display);
+  font-size: clamp(66px, 14vw, 196px);
+  font-weight: 800;
+  font-variation-settings: 'wght' 800;
+  line-height: 0.84;
+  letter-spacing: -0.048em;
+  margin: 0;
+  color: var(--ink);
+  display: inline-flex;
+  overflow: hidden;
+  padding: 6px 4px 10px;
+}
+
+.hero-wordmark .char {
+  display: inline-block;
+  will-change: transform;
+}
+
+.hero-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.id-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 20px;
+  border-radius: 999px;
+  border: var(--line);
+  font-family: var(--font-display);
+  font-size: clamp(14px, 1.3vw, 18px);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  box-shadow: var(--sh-5);
+  background: var(--paper);
+}
+
+.id-pill.is-gold {
+  background: var(--gold);
+}
+
+.status-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 2.5px solid var(--ink);
+  background: var(--paper);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: var(--sh-3);
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: var(--emerald);
+}
+
+.status-dot.is-gold {
+  background: var(--gold);
+}
+
+.hero-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+/* Interactive 3D Sculptural 6-Face Rojel Cube */
+.cube-dock {
+  position: absolute;
+  top: 112px;
+  left: max(24px, calc(50% - 560px));
+  z-index: 6;
+  perspective: 760px;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+.cube-dock:active {
+  cursor: grabbing;
+}
+
+.cube-3d {
+  width: 82px;
+  height: 82px;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.08s linear;
+}
+
+.cube-face {
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--ink);
+  backface-visibility: visible;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.cube-face.front {
+  transform: translateZ(41px);
+  background: var(--gold);
+  padding: 0;
+}
+.cube-face.back {
+  transform: rotateY(180deg) translateZ(41px);
+  background: var(--ink);
+  color: var(--gold);
+}
+.cube-face.right {
+  transform: rotateY(90deg) translateZ(41px);
+  background: var(--gold-deep);
+  color: var(--ink);
+}
+.cube-face.left {
+  transform: rotateY(-90deg) translateZ(41px);
+  background: var(--carbon);
+  color: var(--paper);
+}
+.cube-face.top {
+  transform: rotateX(90deg) translateZ(41px);
+  background: var(--butter);
+  color: var(--ink);
+}
+.cube-face.bottom {
+  transform: rotateX(-90deg) translateZ(41px);
+  background: var(--ink);
+  color: var(--gold);
+}
+
+.cube-caption {
+  margin-top: 14px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+  background: var(--butter);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  padding: 3px 8px;
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+/* Draggable Throw-Physics Hero Stickers */
+.sticker-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  overflow: hidden;
+}
+
+.hero-sticker {
+  position: absolute;
+  pointer-events: auto;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 2.5px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: var(--sh-3);
+  will-change: transform;
+  transition: box-shadow 0.15s ease;
+}
+
+.hero-sticker:active {
+  cursor: grabbing;
+  box-shadow: var(--sh-7);
+}
+
+.hero-hint {
+  position: absolute;
+  bottom: 28px;
+  left: max(24px, calc(50% - 540px));
+  z-index: 6;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--butter);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  padding: 6px 12px;
+  box-shadow: var(--sh-3);
+  transform: rotate(-3deg);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   03 & 07. COUNTER-ANGLED FULL-BLEED MARQUEE RIBBONS (Exact DevFest Style!)
+   ========================================================================== */
+@keyframes marqueeSlide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-wrap {
+  position: relative;
+  padding: 16px 0;
+  overflow: hidden;
+  background: var(--cream);
+  z-index: 4;
+}
+
+.marquee-band {
+  width: calc(100% + 90px);
+  margin-left: -45px;
+  background: var(--ink);
+  color: var(--paper);
+  border-block: var(--line);
+  padding: 16px 0;
+  transform: rotate(-2deg);
+  overflow: hidden;
+}
+
+.marquee-band.is-gold {
+  background: var(--gold);
+  color: var(--ink);
+  transform: rotate(1.5deg);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeSlide 34s linear infinite;
+}
+
+.marquee-band.is-gold .marquee-track {
+  animation-direction: reverse;
+  animation-duration: 40s;
+}
+
+.marquee-group {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding-right: 28px;
+  font-family: var(--font-display);
+  font-size: clamp(16px, 2vw, 22px);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.marquee-star {
+  color: var(--gold);
+  font-size: 18px;
+}
+
+.marquee-band.is-gold .marquee-star {
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   04. 3-COLUMN 3D MOUSE-TILT PERFORATED FLAGSHIP CARDS (DevFest .tix Physics)
+   ========================================================================== */
+.section {
+  padding: clamp(68px, 8vw, 108px) 0;
+  position: relative;
+}
+
+.section-bordered {
+  border-block: var(--line);
+}
+
+.bg-cream {
+  background: var(--cream);
+}
+.bg-butter {
+  background: var(--butter);
+}
+.bg-steel {
+  background: var(--steel);
+}
+.bg-sand {
+  background: var(--sand);
+}
+.bg-ink {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.split-head {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  align-items: end;
+  gap: 32px;
+  margin-bottom: 48px;
+}
+
+.tix-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  perspective: 1200px;
+}
+
+.tix-card {
+  position: relative;
+  border-radius: 18px;
+  border: var(--line);
+  box-shadow: var(--sh-8);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.22s ease;
+  will-change: transform;
+}
+
+.tix-card.is-paper {
+  background: var(--paper);
+}
+.tix-card.is-butter {
+  background: var(--butter);
+}
+.tix-card.is-steel {
+  background: var(--steel);
+}
+
+.tix-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  z-index: 4;
+}
+
+.tix-card:hover .tix-sheen {
+  opacity: 1;
+}
+
+.tix-winbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  background: var(--paper);
+  border-bottom: 2.5px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.tix-capsules {
+  display: flex;
+  gap: 5px;
+}
+
+.tix-cap {
+  width: 14px;
+  height: 7px;
+  border-radius: 99px;
+  border: 1.5px solid var(--ink);
+}
+
+.tix-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: var(--carbon);
+  overflow: hidden;
+  border-bottom: 2.5px solid var(--ink);
+}
+
+.tix-media-inner {
+  width: 100%;
+  height: 100%;
+  filter: grayscale(0.85) contrast(1.06);
+  transition: filter 0.45s ease, transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tix-card:hover .tix-media-inner {
+  filter: grayscale(0) contrast(1.02);
+  transform: scale(1.06);
+}
+
+.tix-body {
+  padding: 22px 22px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.tix-code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.tix-title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.tix-sub {
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 0;
+}
+
+.tix-perf {
+  position: relative;
+  border-top: 3px dashed var(--ink);
+  margin-top: 6px;
+}
+
+.tix-perf::before,
+.tix-perf::after {
+  content: '';
+  position: absolute;
+  top: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--cream);
+  border: 3px solid var(--ink);
+}
+
+.tix-perf::before {
+  left: -12px;
+}
+.tix-perf::after {
+  right: -12px;
+}
+
+.tix-stub {
+  padding: 16px 22px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transform-origin: left center;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tix-card:hover .tix-stub {
+  transform: rotate(-2.2deg) translateY(3px);
+}
+
+/* ==========================================================================
+   05. COLOSSAL IMPACT METRICS BAND (DevFest #count Band!)
+   ========================================================================== */
+.impact-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  align-items: center;
+  gap: 44px;
+}
+
+.colossal-num {
+  font-family: var(--font-display);
+  font-size: clamp(110px, 18vw, 220px);
+  font-weight: 800;
+  line-height: 0.82;
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  margin: 0;
+}
+
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.stat-tile {
+  background: var(--paper);
+  border: var(--line);
+  border-radius: 18px;
+  padding: 22px 20px;
+  box-shadow: var(--sh-5);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stat-bar {
+  width: 34px;
+  height: 4px;
+  background: var(--gold);
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  margin-bottom: 4px;
+}
+
+.stat-val {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.stat-lbl {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.stat-sub {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* ==========================================================================
+   06. PINNED HORIZONTAL PROJECT REEL + FILTERABLE 17 COMPETENCES
+   ========================================================================== */
+.reel-section {
+  overflow: hidden;
+  padding-bottom: 40px;
+}
+
+.reel-viewport {
+  width: 100%;
+  overflow: hidden;
+  padding: 20px 0 36px;
+}
+
+.reel-track {
+  display: flex;
+  align-items: stretch;
+  gap: 28px;
+  padding-left: max(20px, calc((100vw - 1240px) / 2));
+  padding-right: 80px;
+  width: max-content;
+  will-change: transform;
+}
+
+.reel-chapter {
+  flex: 0 0 280px;
+  background: var(--ink);
+  color: var(--paper);
+  border: var(--line);
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: var(--sh-8);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.reel-frame {
+  flex: 0 0 390px;
+  border-radius: 18px;
+  border: var(--line);
+  padding: 12px;
+  box-shadow: var(--sh-8);
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.reel-frame:hover {
+  transform: rotate(0deg) translateY(-6px) !important;
+  box-shadow: 0 12px 0 var(--ink);
+}
+
+.reel-frame-inner {
+  background: var(--paper);
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+/* Filterable Tabs + 6 Pillars + 17-Point Matrix */
+.filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 32px;
+}
+
+.filter-tab {
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 2.5px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  box-shadow: var(--sh-3);
+  transition: transform 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.filter-tab:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sh-5);
+}
+
+.filter-tab.is-active {
+  background: var(--ink);
+  color: var(--gold);
+  transform: translateY(1px);
+  box-shadow: 0 2px 0 var(--gold);
+}
+
+.pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.pillar-card {
+  background: var(--paper);
+  border: var(--line);
+  border-radius: 20px;
+  padding: 26px;
+  box-shadow: var(--sh-8);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease;
+}
+
+.pillar-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 11px 0 var(--ink);
+}
+
+.pillar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pillar-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: var(--gold);
+  border: 2.5px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--sh-3);
+}
+
+.pillar-divider {
+  height: 2px;
+  background: var(--ink);
+  margin-top: auto;
+}
+
+.schedule-box {
+  margin-top: 32px;
+  background: var(--ink);
+  color: var(--paper);
+  border: var(--line);
+  border-radius: 22px;
+  padding: 28px 32px;
+  box-shadow: var(--sh-8);
+}
+
+.schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 28px;
+  margin-top: 20px;
+}
+
+.schedule-item {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.schedule-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   08. HANGING LANYARD LEADERSHIP RAIL (Real Spring-Damped Pendulum Physics!)
+       + 5-STAGE EPC DELIVERY ROADMAP
+   ========================================================================== */
+.rail-wrap {
+  position: relative;
+  margin: 24px 0 56px;
+}
+
+.rail-bar {
+  height: 16px;
+  width: 100%;
+  background: var(--ink);
+  border-radius: 999px;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2);
+}
+
+.lanyards {
+  display: flex;
+  justify-content: center;
+  gap: clamp(24px, 5vw, 72px);
+  flex-wrap: wrap;
+  margin-top: -6px;
+}
+
+.lanyard {
+  width: min(390px, 100%);
+  transform-origin: top center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  will-change: transform;
+}
+
+.lanyard-strap {
+  width: 34px;
+  height: 54px;
+  border-inline: 3px solid var(--ink);
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--gold),
+    var(--gold) 8px,
+    var(--ink) 8px,
+    var(--ink) 16px
+  );
+}
+
+.lanyard-strap.is-ink {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--ink),
+    var(--ink) 8px,
+    var(--butter) 8px,
+    var(--butter) 16px
+  );
+}
+
+.lanyard-clip {
+  width: 48px;
+  height: 16px;
+  border-radius: 6px;
+  border: 2.5px solid var(--ink);
+  background: linear-gradient(180deg, #e5e7eb, #9ca3af);
+  margin-top: -2px;
+  z-index: 2;
+}
+
+.id-card {
+  width: 100%;
+  margin-top: -6px;
+  background: var(--paper);
+  border: var(--line);
+  border-radius: 22px;
+  padding: 26px 24px 24px;
+  box-shadow: var(--sh-8);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.id-hole {
+  width: 46px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--steel);
+  border: 2.5px solid var(--ink);
+  margin: 0 auto 4px;
+}
+
+.id-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.id-avatar {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  border: var(--line);
+  background: var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--ink);
+  flex-shrink: 0;
+  box-shadow: var(--sh-3);
+}
+
+.id-dash {
+  border-top: 2px dashed var(--ink);
+  padding-top: 12px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.ep-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ep-card {
+  background: var(--cream);
+  border: var(--line);
+  border-radius: 20px;
+  padding: 18px 22px;
+  box-shadow: 0 6px 0 var(--ink);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 22px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ep-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sh-8);
+}
+
+.ep-chip {
+  width: 58px;
+  height: 58px;
+  border-radius: 14px;
+  border: 2.5px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+/* ==========================================================================
+   09. INTERACTIVE PROJECT BRIEF BUILDER (DevFest .maker Split + Live 3D Card)
+   ========================================================================== */
+.maker-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 48px;
+}
+
+.neo-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.neo-field label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.neo-input,
+.neo-select,
+.neo-textarea {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 15px;
+  border: var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  box-shadow: var(--sh-5);
+  outline: none;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.neo-input:focus,
+.neo-select:focus,
+.neo-textarea:focus {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 var(--gold-deep);
+}
+
+.brief-preview-stage {
+  perspective: 1000px;
+  display: flex;
+  justify-content: center;
+}
+
+.brief-preview-card {
+  width: 100%;
+  max-width: 490px;
+  background: var(--ink);
+  color: var(--paper);
+  border: var(--line);
+  border-radius: 22px;
+  padding: 28px;
+  box-shadow: var(--sh-10);
+  transform: rotate(2deg);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.brief-preview-card:hover {
+  transform: rotate(0deg) translateY(-4px);
+}
+
+/* ==========================================================================
+   10. REGIONAL OFFICES (DevFest .where 3-Column Venue Cards!)
+   ========================================================================== */
+.offices-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px;
+}
+
+.office-card {
+  background: var(--paper);
+  border: var(--line);
+  border-radius: 22px;
+  padding: 28px 26px;
+  box-shadow: var(--sh-8);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.office-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 0 var(--ink);
+}
+
+.office-card.is-featured {
+  background: var(--gold);
+}
+
+/* ==========================================================================
+   11. PITCH BANNER + STICKY-LEFT FAQ ACCORDIONS
+   ========================================================================== */
+.pitch-banner {
+  background: var(--butter);
+  border: var(--line);
+  border-radius: 22px;
+  padding: 34px 36px;
+  box-shadow: var(--sh-8);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  margin-bottom: 64px;
+}
+
+.faq-grid {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 48px;
+  align-items: start;
+}
+
+.faq-sticky {
+  position: sticky;
+  top: 112px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.qa-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.qa {
+  background: var(--paper);
+  border: var(--line);
+  border-radius: 20px;
+  box-shadow: var(--sh-5);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.qa[open] {
+  background: var(--cream);
+  transform: translateY(-2px);
+  box-shadow: var(--sh-8);
+}
+
+.qa summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.qa summary::-webkit-details-marker {
+  display: none;
+}
+
+.qa-plus {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2.5px solid var(--ink);
+  background: var(--gold);
+  position: relative;
+  flex-shrink: 0;
+  transition: background-color 0.22s ease;
+}
+
+.qa-plus::before,
+.qa-plus::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 3px;
+  background: var(--ink);
+  border-radius: 2px;
+  transform: translate(-50%, -50%);
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.22s ease;
+}
+
+.qa-plus::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.qa[open] .qa-plus {
+  background: var(--emerald);
+}
+
+.qa[open] .qa-plus::before,
+.qa[open] .qa-plus::after {
+  background: var(--paper);
+}
+
+.qa[open] .qa-plus::after {
+  transform: translate(-50%, -50%) rotate(0deg);
+}
+
+.qa-body {
+  padding: 0 24px 22px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   12. COLOSSAL CARBON BLACK FOOTER (Exact DevFest Bookend!)
+   ========================================================================== */
+.foot {
+  background: var(--ink);
+  color: var(--paper);
+  padding: clamp(72px, 8vw, 108px) 0 48px;
+  overflow: hidden;
+}
+
+.foot-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  align-items: center;
+  gap: 40px;
+}
+
+.foot-display {
+  font-family: var(--font-display);
+  font-size: clamp(48px, 8.2vw, 124px);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.042em;
+  margin: 22px 0 28px;
+}
+
+.foot-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.foot-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 2px solid var(--paper);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--paper);
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.foot-pill:hover {
+  background: var(--paper);
+  color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.foot-bracket-wrap {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.foot-bottom {
+  margin-top: 56px;
+  padding-top: 24px;
+  border-top: 2px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* ==========================================================================
+   NATIVE LIGHTBOX DIALOG
+   ========================================================================== */
+dialog.neo-lightbox {
+  max-width: min(760px, calc(100vw - 32px));
+  width: 100%;
+  border: var(--line);
+  border-radius: 22px;
+  padding: 0;
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: 0 12px 0 var(--gold);
+  overflow: hidden;
+}
+
+dialog.neo-lightbox::backdrop {
+  background: rgba(20, 20, 23, 0.72);
+  backdrop-filter: blur(6px);
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS
+   ========================================================================== */
+@media (max-width: 980px) {
+  .nav-links,
+  .nav-desktop-cta {
+    display: none;
+  }
+  .nav-menu-btn {
+    display: inline-flex;
+  }
+  .hero-stage {
+    grid-template-columns: 1fr;
+  }
+  .hero-bracket {
+    display: none;
+  }
+  .cube-dock {
+    position: relative;
+    top: auto;
+    left: auto;
+    margin: 0 auto 12px;
+  }
+  .hero-hint {
+    display: none;
+  }
+  .split-head,
+  .impact-grid,
+  .maker-grid,
+  .faq-grid,
+  .foot-grid {
+    grid-template-columns: 1fr;
+  }
+  .tix-grid,
+  .pillars-grid,
+  .offices-grid,
+  .stat-tiles,
+  .schedule-grid {
+    grid-template-columns: 1fr;
+  }
+  .ep-card {
+    grid-template-columns: auto 1fr;
+  }
+  .ep-badge {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  .pitch-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .faq-sticky {
+    position: static;
+  }
+  .foot-bracket-wrap {
+    display: none;
+  }
+  .reel-viewport {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+  .reel-frame,
+  .reel-chapter {
+    flex: 0 0 82vw;
+    scroll-snap-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
