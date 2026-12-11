@@ -7,6 +7,14 @@ import { useSiteContent } from '../context/SiteContentContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const MOBILE_ENGINEERING_BADGES = [
+  { id: 'b1', text: '#17-COMPETENCES', bg: '#F5C400', fg: '#1E1E1E', rot: -2 },
+  { id: 'b2', text: 'EPC TURNKEY', bg: '#1E1E1E', fg: '#F5C400', rot: 2 },
+  { id: 'b3', text: 'STRUCTURAL STEEL', bg: '#FFE7A5', fg: '#1E1E1E', rot: -1.5 },
+  { id: 'b4', text: 'OFFSHORE MARINE', bg: '#EEF0F4', fg: '#1E1E1E', rot: 1.8 },
+  { id: 'b5', text: 'ONSHORE • SWAMP', bg: '#FFFFFF', fg: '#1E1E1E', rot: -1.2 },
+];
+
 export default function HeroSection({ onNavigate }) {
   const { content } = useSiteContent();
   const { company } = content;
@@ -136,16 +144,18 @@ export default function HeroSection({ onNavigate }) {
         <SteelBracket id="braceL" side="left" className="hero-bracket" />
 
         <div className="hero-core">
-          {/* Interactive True CSS 3D Sculptural 6-Face Rojel Emblem Cube */}
-          <InteractiveRojelCube />
+          <div className="hero-brand-row">
+            <h1 className="hero-wordmark" aria-label="Rojel Nigeria Limited">
+              {word.split('').map((ch, i) => (
+                <span key={i} className="char">
+                  {ch}
+                </span>
+              ))}
+            </h1>
 
-          <h1 className="hero-wordmark" aria-label="Rojel Nigeria Limited">
-            {word.split('').map((ch, i) => (
-              <span key={i} className="char">
-                {ch}
-              </span>
-            ))}
-          </h1>
+            {/* Interactive True CSS 3D Sculptural 6-Face Rojel Emblem Cube */}
+            <InteractiveRojelCube />
+          </div>
 
           <div className="hero-pills">
             <span className="id-pill">{company.fullName.toUpperCase()}</span>
@@ -165,6 +175,23 @@ export default function HeroSection({ onNavigate }) {
               <span className="status-dot is-gold" />
               Onshore • Swamp • Offshore Operations
             </span>
+          </div>
+
+          {/* Mobile-only arranged neo-brutalist engineering badges */}
+          <div className="hero-mobile-badges" aria-label="Engineering capabilities">
+            {MOBILE_ENGINEERING_BADGES.map((b) => (
+              <span
+                key={b.id}
+                className="hero-mobile-badge"
+                style={{
+                  background: b.bg,
+                  color: b.fg,
+                  transform: `rotate(${b.rot}deg)`,
+                }}
+              >
+                {b.text}
+              </span>
+            ))}
           </div>
 
           <div className="hero-ctas">

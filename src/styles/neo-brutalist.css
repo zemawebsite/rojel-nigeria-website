@@ -419,9 +419,17 @@ a {
   will-change: transform, opacity;
 }
 
+.hero-brand-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 2.8vw, 34px);
+  max-width: 100%;
+}
+
 .hero-wordmark {
   font-family: var(--font-display);
-  font-size: clamp(64px, 12.5vw, 176px);
+  font-size: clamp(54px, 12vw, 172px);
   font-weight: 800;
   font-variation-settings: 'wght' 800;
   line-height: 0.84;
@@ -506,12 +514,15 @@ a {
 
 /* Interactive 3D Sculptural 6-Face Rojel Cube */
 .cube-dock {
+  --cube-size: 72px;
+  --cube-half: 36px;
   position: relative;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 2px;
+  flex-shrink: 0;
+  margin: 0;
   z-index: 6;
   perspective: 760px;
   cursor: grab;
@@ -524,8 +535,8 @@ a {
 }
 
 .cube-3d {
-  width: 72px;
-  height: 72px;
+  width: var(--cube-size);
+  height: var(--cube-size);
   position: relative;
   transform-style: preserve-3d;
   transition: transform 0.08s linear;
@@ -546,40 +557,45 @@ a {
 }
 
 .cube-face.front {
-  transform: translateZ(36px);
+  transform: translateZ(var(--cube-half));
   background: var(--gold);
   padding: 0;
 }
+.cube-face.front svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
 .cube-face.back {
-  transform: rotateY(180deg) translateZ(36px);
+  transform: rotateY(180deg) translateZ(var(--cube-half));
   background: var(--ink);
   color: var(--gold);
 }
 .cube-face.right {
-  transform: rotateY(90deg) translateZ(36px);
+  transform: rotateY(90deg) translateZ(var(--cube-half));
   background: var(--gold-deep);
   color: var(--ink);
 }
 .cube-face.left {
-  transform: rotateY(-90deg) translateZ(36px);
+  transform: rotateY(-90deg) translateZ(var(--cube-half));
   background: var(--carbon);
   color: var(--paper);
 }
 .cube-face.top {
-  transform: rotateX(90deg) translateZ(36px);
+  transform: rotateX(90deg) translateZ(var(--cube-half));
   background: var(--butter);
   color: var(--ink);
 }
 .cube-face.bottom {
-  transform: rotateX(-90deg) translateZ(36px);
+  transform: rotateX(-90deg) translateZ(var(--cube-half));
   background: var(--ink);
   color: var(--gold);
 }
 
 .cube-caption {
-  margin-top: 14px;
+  margin-top: 12px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -588,8 +604,28 @@ a {
   background: var(--butter);
   border: 2px solid var(--ink);
   border-radius: 999px;
-  padding: 3px 12px;
+  padding: 3px 11px;
   box-shadow: 0 2px 0 var(--ink);
+}
+
+/* Mobile-only neatly arranged engineering badges */
+.hero-mobile-badges {
+  display: none;
+}
+
+.hero-mobile-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 2.5px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 /* Draggable Throw-Physics Hero Stickers */
@@ -1685,8 +1721,35 @@ dialog.neo-lightbox::backdrop {
     display: inline-flex;
   }
   .hero {
-    padding: 106px 0 60px;
+    padding: 112px 0 60px;
     min-height: auto;
+  }
+  .hero-brand-row {
+    gap: 18px;
+    padding-top: 6px;
+  }
+  .hero-wordmark {
+    font-size: clamp(50px, 14vw, 76px);
+  }
+  .cube-dock {
+    --cube-size: 52px;
+    --cube-half: 26px;
+  }
+  .cube-face {
+    border-width: 2.5px;
+    font-size: 8px;
+  }
+  .cube-caption {
+    margin-top: 10px;
+    font-size: 9px;
+    padding: 2px 9px;
+  }
+  .hero-mobile-badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 9px;
+    margin: 4px 0 2px;
   }
   .hero-stage {
     grid-template-columns: 1fr;
