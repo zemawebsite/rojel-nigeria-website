@@ -1693,7 +1693,8 @@ a {
    NATIVE LIGHTBOX DIALOG
    ========================================================================== */
 dialog.neo-lightbox {
-  max-width: min(760px, calc(100vw - 32px));
+  max-width: min(760px, calc(100vw - 28px));
+  max-height: min(90svh, 740px);
   width: 100%;
   border: var(--line);
   border-radius: 22px;
@@ -1702,6 +1703,48 @@ dialog.neo-lightbox {
   color: var(--ink);
   box-shadow: 0 12px 0 var(--gold);
   overflow: hidden;
+}
+
+dialog.neo-lightbox[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.neo-lightbox-head {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  background: #1e1e1e;
+  color: #ffffff;
+  border-bottom: 3px solid #1e1e1e;
+}
+
+.neo-lightbox-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.neo-lightbox-media {
+  height: clamp(210px, 38vh, 320px);
+  background: #141417;
+  border-bottom: 3px solid #1e1e1e;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.neo-lightbox-body {
+  padding: 20px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 dialog.neo-lightbox::backdrop {

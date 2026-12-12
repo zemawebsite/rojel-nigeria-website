@@ -171,23 +171,14 @@ export default function PinnedProjectReel({ onScopeProject }) {
       <dialog
         ref={dialogRef}
         className="neo-lightbox"
+        data-lenis-prevent
         onClick={(e) => {
           if (e.target === dialogRef.current) closeModal();
         }}
       >
         {activeProject && (
-          <div>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '16px 22px',
-                background: '#1E1E1E',
-                color: '#FFFFFF',
-                borderBottom: '3px solid #1E1E1E',
-              }}
-            >
+          <>
+            <div className="neo-lightbox-head">
               <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 700, color: '#F5C400' }}>
                 {activeProject.tag} • {activeProject.terrain}
               </span>
@@ -200,35 +191,41 @@ export default function PinnedProjectReel({ onScopeProject }) {
                 <X size={15} /> Close
               </button>
             </div>
-            <div style={{ height: 380, maxHeight: '52vh', background: '#141417', borderBottom: '3px solid #1E1E1E', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              {activeProject.imageUrl ? (
-                <img src={activeProject.imageUrl} alt={activeProject.title} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
-              ) : (
-                <EngineeringCadSvg type={activeProject.cadType} />
-              )}
-            </div>
-            <div style={{ padding: 26, display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 28, fontWeight: 800, margin: 0 }}>
-                {activeProject.title}
-              </h3>
-              <p style={{ margin: 0, fontSize: 15.5, color: 'var(--muted)', lineHeight: 1.6 }}>
-                {activeProject.specs}
-              </p>
-              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 6 }}>
-                <button
-                  type="button"
-                  className="btn btn-gold"
-                  onClick={() => {
-                    const p = activeProject;
-                    closeModal();
-                    onScopeProject?.(p.title, p.terrain);
-                  }}
-                >
-                  Request Quote for Similar Scope <ArrowRight size={15} />
-                </button>
+            <div className="neo-lightbox-scroll" data-lenis-prevent>
+              <div className="neo-lightbox-media">
+                {activeProject.imageUrl ? (
+                  <img
+                    src={activeProject.imageUrl}
+                    alt={activeProject.title}
+                    style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                  />
+                ) : (
+                  <EngineeringCadSvg type={activeProject.cadType} />
+                )}
+              </div>
+              <div className="neo-lightbox-body">
+                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(22px, 3vw, 28px)', fontWeight: 800, margin: 0 }}>
+                  {activeProject.title}
+                </h3>
+                <p style={{ margin: 0, fontSize: 15, color: 'var(--muted)', lineHeight: 1.6 }}>
+                  {activeProject.specs}
+                </p>
+                <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 4 }}>
+                  <button
+                    type="button"
+                    className="btn btn-gold"
+                    onClick={() => {
+                      const p = activeProject;
+                      closeModal();
+                      onScopeProject?.(p.title, p.terrain);
+                    }}
+                  >
+                    Request Quote for Similar Scope <ArrowRight size={15} />
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
+          </>
         )}
       </dialog>
     </section>
