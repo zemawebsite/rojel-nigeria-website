@@ -55,31 +55,81 @@ export function RojelLogo({ dark = false, compact = false }) {
   );
 }
 
-/* Giant Architectural Steel I-Beam Framing Bracket (DevFest { } Engineering Counterpart!) */
+/* Neo-Brutalist Construction Brick & Masonry Framing Pillar (Hero & Footer Bookend) */
 export function SteelBracket({ side = 'left', className = '', id, lightStroke = false }) {
   const stroke = lightStroke ? '#FFFFFF' : '#1E1E1E';
-  const path =
-    side === 'left'
-      ? 'M98 10H28C16 10 10 16 10 28V352C10 364 16 370 28 370H98V324H54V56H98V10Z'
-      : 'M12 10H82C94 10 100 16 100 28V352C100 364 94 370 82 370H12V324H56V56H12V10Z';
-  const ribs =
-    side === 'left'
-      ? 'M22 86H42M22 142H42M22 198H42M22 254H42M22 302H42'
-      : 'M68 86H88M68 142H88M68 198H88M68 254H88M68 302H88';
+  const mirror = side === 'right' ? 'translate(120 0) scale(-1 1)' : undefined;
+
+  // 8 courses of authentic running-bond interlocking masonry bricks
+  const courses = [
+    // Top cap course (wide)
+    { y: 12, bricks: [{ x: 8, w: 62, fill: '#F5C400' }, { x: 70, w: 42, fill: '#FFE7A5' }] },
+    // Course 2 (staggered)
+    { y: 56, bricks: [{ x: 8, w: 34, fill: '#E2B000' }, { x: 42, w: 50, fill: '#F5C400' }] },
+    // Course 3
+    { y: 100, bricks: [{ x: 8, w: 56, fill: '#F5C400' }, { x: 64, w: 22, fill: '#FFE7A5' }] },
+    // Course 4
+    { y: 144, bricks: [{ x: 8, w: 28, fill: '#FFE7A5' }, { x: 36, w: 54, fill: '#E2B000' }] },
+    // Course 5
+    { y: 188, bricks: [{ x: 8, w: 52, fill: '#F5C400' }, { x: 60, w: 26, fill: '#E2B000' }] },
+    // Course 6
+    { y: 232, bricks: [{ x: 8, w: 32, fill: '#E2B000' }, { x: 40, w: 50, fill: '#F5C400' }] },
+    // Course 7
+    { y: 276, bricks: [{ x: 8, w: 58, fill: '#F5C400' }, { x: 66, w: 28, fill: '#FFE7A5' }] },
+    // Bottom foundation course (wide)
+    { y: 320, bricks: [{ x: 8, w: 40, fill: '#E2B000' }, { x: 48, w: 64, fill: '#F5C400' }] },
+  ];
 
   return (
     <svg
       id={id}
       className={className}
-      width="110"
-      height="380"
-      viewBox="0 0 110 380"
+      width="120"
+      height="376"
+      viewBox="0 0 120 376"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <path d={path} fill="#F5C400" stroke={stroke} strokeWidth="5" strokeLinejoin="round" />
-      <path d={ribs} stroke="#1E1E1E" strokeWidth="3.5" strokeLinecap="round" />
+      <g transform={mirror}>
+        {courses.map((row, rIdx) =>
+          row.bricks.map((b, bIdx) => (
+            <g key={`${rIdx}-${bIdx}`}>
+              <rect
+                x={b.x}
+                y={row.y}
+                width={b.w}
+                height="44"
+                rx="5"
+                fill={b.fill}
+                stroke={stroke}
+                strokeWidth="4.5"
+                strokeLinejoin="round"
+              />
+              {/* Subtle top highlight bevel on each brick */}
+              <line
+                x1={b.x + 8}
+                y1={row.y + 10}
+                x2={b.x + b.w - 8}
+                y2={row.y + 10}
+                stroke="rgba(255,255,255,0.48)"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+              {/* Masonry frog/texture detail */}
+              <line
+                x1={b.x + 10}
+                y1={row.y + 32}
+                x2={b.x + Math.max(14, b.w - 14)}
+                y2={row.y + 32}
+                stroke="rgba(30,30,30,0.22)"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+            </g>
+          ))
+        )}
+      </g>
     </svg>
   );
 }
