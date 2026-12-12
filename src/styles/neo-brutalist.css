@@ -213,6 +213,8 @@ a {
     background-color 0.15s ease;
   user-select: none;
   white-space: nowrap;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .btn svg {
@@ -1777,6 +1779,7 @@ dialog.neo-lightbox[open] {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
@@ -2502,5 +2505,35 @@ dialog.neo-lightbox::backdrop {
   .gallery-search-wrap {
     width: 100%;
     min-width: 0;
+  }
+  dialog.neo-lightbox .neo-lightbox-body,
+  dialog.neo-lightbox .neo-lightbox-foot {
+    padding-inline: 16px;
+  }
+  dialog.neo-lightbox .neo-lightbox-scroll form {
+    padding: 16px !important;
+  }
+  dialog.neo-lightbox .btn:not(.btn-sm),
+  dialog.neo-lightbox .neo-lightbox-foot .btn {
+    width: 100%;
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+    justify-content: center;
+    line-height: 1.25;
+    padding: 12px 16px;
+    font-size: 13px;
+  }
+  dialog.neo-lightbox .neo-lightbox-head .btn-sm {
+    width: auto;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .admin-card .btn,
+  .brief-form .btn {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
   }
 }
