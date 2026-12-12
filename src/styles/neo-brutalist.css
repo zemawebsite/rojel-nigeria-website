@@ -45,6 +45,50 @@ html {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold) var(--ink);
+}
+
+/* Custom Rojel Brand Text Selection Highlight */
+::selection {
+  background: var(--gold);
+  color: var(--ink);
+  text-shadow: none;
+}
+
+::-moz-selection {
+  background: var(--gold);
+  color: var(--ink);
+  text-shadow: none;
+}
+
+/* Custom Rojel Neo-Brutalist Scrollbar (Chromium / Edge / Safari) */
+::-webkit-scrollbar {
+  width: 13px;
+  height: 13px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--cream);
+  border-left: 2px solid var(--ink);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--gold);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gold-deep);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: var(--ink);
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--cream);
 }
 
 body {
