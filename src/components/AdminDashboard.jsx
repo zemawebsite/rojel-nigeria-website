@@ -7,6 +7,8 @@ import {
   Database,
   Download,
   ExternalLink,
+  Eye,
+  EyeOff,
   FolderKanban,
   HelpCircle,
   Inbox,
@@ -150,6 +152,7 @@ export default function AdminDashboard({ onExitAdmin }) {
   const [activeTab, setActiveTab] = useState('overview');
   const [loginEmail, setLoginEmail] = useState('admin@rojelnigeria.com');
   const [loginPassword, setLoginPassword] = useState('');
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [loginError, setLoginError] = useState('');
   const [loginBusy, setLoginBusy] = useState(false);
 
@@ -399,15 +402,26 @@ export default function AdminDashboard({ onExitAdmin }) {
 
           <div className="neo-field">
             <label htmlFor="admin-pass">Password</label>
-            <input
-              id="admin-pass"
-              className="neo-input"
-              type="password"
-              required={backendStatus.supabaseConfigured}
-              placeholder="Enter admin password"
-              value={loginPassword}
-              onChange={(e) => setLoginPassword(e.target.value)}
-            />
+            <div className="neo-password-wrap">
+              <input
+                id="admin-pass"
+                className="neo-input"
+                type={showLoginPassword ? 'text' : 'password'}
+                required={backendStatus.supabaseConfigured}
+                placeholder="Enter admin password"
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+              />
+              <button
+                type="button"
+                className="neo-password-toggle"
+                onClick={() => setShowLoginPassword((v) => !v)}
+                aria-label={showLoginPassword ? 'Hide password' : 'Show password'}
+                title={showLoginPassword ? 'Hide password' : 'Show password'}
+              >
+                {showLoginPassword ? <EyeOff size={18} strokeWidth={2.4} /> : <Eye size={18} strokeWidth={2.4} />}
+              </button>
+            </div>
           </div>
 
           {loginError && (

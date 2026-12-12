@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   CheckCircle2,
   Eye,
+  EyeOff,
   Mail,
   Plus,
   RefreshCw,
@@ -73,6 +74,7 @@ export function AdminAccountsTab({ accessToken }) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
   const [form, setForm] = useState({
     fullName: '',
     email: '',
@@ -169,16 +171,27 @@ export function AdminAccountsTab({ accessToken }) {
           </div>
           <div className="neo-field">
             <label htmlFor="na-pass">Login Password (min 6 chars)</label>
-            <input
-              id="na-pass"
-              type="password"
-              minLength={6}
-              className="neo-input"
-              placeholder="Set initial password"
-              value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
-              required
-            />
+            <div className="neo-password-wrap">
+              <input
+                id="na-pass"
+                type={showNewPassword ? 'text' : 'password'}
+                minLength={6}
+                className="neo-input"
+                placeholder="Set initial password"
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                required
+              />
+              <button
+                type="button"
+                className="neo-password-toggle"
+                onClick={() => setShowNewPassword((v) => !v)}
+                aria-label={showNewPassword ? 'Hide password' : 'Show password'}
+                title={showNewPassword ? 'Hide password' : 'Show password'}
+              >
+                {showNewPassword ? <EyeOff size={18} strokeWidth={2.4} /> : <Eye size={18} strokeWidth={2.4} />}
+              </button>
+            </div>
           </div>
           <div className="neo-field">
             <label htmlFor="na-role">Role Title</label>
