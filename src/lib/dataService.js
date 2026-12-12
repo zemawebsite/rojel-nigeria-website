@@ -27,14 +27,9 @@ export const BACKEND_STATUS = {
   cloudflareUrl: CLOUDFLARE_API_URL,
   supabaseConfigured: Boolean(supabase),
   supabaseUrl: SUPABASE_URL,
+  cloudConnected: Boolean(CLOUDFLARE_API_URL || supabase),
   activeMode:
-    CLOUDFLARE_API_URL && supabase
-      ? 'Cloudflare D1 + Supabase Hybrid'
-      : CLOUDFLARE_API_URL
-        ? 'Cloudflare D1 Edge API'
-        : supabase
-          ? 'Supabase Postgres + Auth'
-          : 'Local Live Preview Mode',
+    CLOUDFLARE_API_URL || supabase ? 'Live Cloud Sync' : 'Local Preview Mode',
 };
 
 export function getDefaultSiteContent() {

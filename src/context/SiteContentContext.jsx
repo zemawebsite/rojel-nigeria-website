@@ -40,16 +40,19 @@ export function SiteContentProvider({ children }) {
       setLoading(false);
     })();
 
-    // Listen to Supabase auth state if configured
+    // Listen to backend auth state if configured
     if (supabase) {
       const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
         if (session?.user) {
           const u = {
             email: session.user.email,
-            role: 'Admin (Supabase Auth)',
+            role: 'Administrator',
             accessToken: session.access_token,
           };
           setAdminUser(u);
+          fetchInquiries(session.access_token).then((rows) => {
+            if (active && Array.isArray(rows)) setInquiries(rows);
+          });
         } else {
           setAdminUser(null);
         }
@@ -71,14 +74,10 @@ export function SiteContentProvider({ children }) {
       setContent(next);
       const { content: saved, results } = await saveSiteContent(next, adminUser?.accessToken || null);
       setContent(saved);
-      const summary = [
-        results.local ? 'Live Preview ✓' : null,
-        results.cloudflare !== 'skipped' ? `Cloudflare D1: ${results.cloudflare}` : null,
-        results.supabase !== 'skipped' ? `Supabase: ${results.supabase}` : null,
-      ]
-        .filter(Boolean)
-        .join(' • ');
-      setSyncMessage(`Saved (${summary})`);
+      const syncedCloud = results.cloudflare === 'synced' || results.supabase === 'synced';
+      setSyncMessage(
+        syncedCloud ? 'Saved & published to live site' : 'Saved locally (cloud sync pending)'
+      );
       setTimeout(() => setSyncMessage(''), 3500);
       return saved;
     },
@@ -105,16 +104,18 @@ export function SiteContentProvider({ children }) {
       if (error) throw new Error(error.message);
       const u = {
         email: data.user.email,
-        role: 'Admin (Supabase Auth)',
+        role: 'Administrator',
         accessToken: data.session.access_token,
       };
       setAdminUser(u);
+      const rows = await fetchInquiries(data.session.access_token);
+      if (Array.isArray(rows)) setInquiries(rows);
       return u;
     }
     // Zero-config Local Preview Login
     const u = {
       email: email || 'admin@rojelnigeria.com',
-      role: 'Admin (Local Preview Mode)',
+      role: 'Administrator',
       accessToken: null,
     };
     sessionStorage.setItem('rojel_admin_session', JSON.stringify(u));

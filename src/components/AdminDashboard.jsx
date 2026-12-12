@@ -33,39 +33,39 @@ const TABS = [
   { id: 'faqs', label: 'Technical FAQs', icon: HelpCircle },
   { id: 'inquiries', label: 'Project Brief Inbox', icon: Inbox },
   { id: 'modules', label: 'Planned Modules', icon: Sliders },
-  { id: 'backend', label: 'Cloudflare + Supabase', icon: Database },
+  { id: 'backend', label: 'System & Backup', icon: Database },
 ];
 
 const PLANNED_MODULES = [
   {
     key: 'enableClientPortalModule',
     title: 'Client Portal & Milestone Tracker',
-    desc: 'Let government ministries and energy clients sign in via Supabase Auth to view live construction milestones, site logs, and progress percentages.',
-    stack: 'Supabase Auth + Postgres RLS',
+    desc: 'Let government ministries and energy clients sign in securely to view live construction milestones, site logs, and progress percentages.',
+    stack: 'CLIENT ACCESS',
   },
   {
     key: 'enableEquipmentFleetModule',
     title: 'Heavy Equipment & Plant Fleet Manager',
     desc: 'Showcase Rojel’s owned earthmoving, piling, dredging, and crane machinery availability for tender pre-qualification.',
-    stack: 'Cloudflare D1 + R2 Media',
+    stack: 'FLEET MANAGER',
   },
   {
     key: 'enableDocumentVaultModule',
     title: 'Tender & Certification Vault (PDFs)',
     desc: 'Upload and manage downloadable Capability Statements, COREN/NSE registrations, HSE policies, and tax clearances.',
-    stack: 'Supabase Storage (`rojel-media`)',
+    stack: 'DOCUMENT VAULT',
   },
   {
     key: 'enableCareersModule',
     title: 'Careers & Site Mobilization Board',
     desc: 'Post open civil, structural steel, HSE, and site supervisor roles and accept CV applications.',
-    stack: 'Cloudflare D1 + Supabase Storage',
+    stack: 'RECRUITMENT',
   },
   {
     key: 'enableNewsBlogModule',
     title: 'Site Progress News & Press Releases',
     desc: 'Publish project commissioning announcements, road/bridge milestones, and corporate press updates.',
-    stack: 'Cloudflare D1 Edge Cache',
+    stack: 'NEWS & UPDATES',
   },
 ];
 
@@ -145,24 +145,9 @@ export default function AdminDashboard({ onExitAdmin }) {
               Rojel Admin Portal
             </h1>
             <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
-              Edit site content, add projects &amp; competences, manage incoming tender briefs, and
-              configure Cloudflare D1 + Supabase sync.
+              Sign in to edit site content, manage projects &amp; competences, and review incoming
+              tender briefs.
             </p>
-          </div>
-
-          <div
-            style={{
-              background: '#FFE7A5',
-              border: '2.5px solid #1E1E1E',
-              borderRadius: 12,
-              padding: '10px 14px',
-              fontFamily: 'var(--font-mono)',
-              fontSize: 11,
-              fontWeight: 700,
-            }}
-          >
-            MODE: {backendStatus.activeMode.toUpperCase()}
-            {!backendStatus.supabaseConfigured && ' — Click Sign In below for instant preview access.'}
           </div>
 
           <div className="neo-field">
@@ -178,14 +163,13 @@ export default function AdminDashboard({ onExitAdmin }) {
           </div>
 
           <div className="neo-field">
-            <label htmlFor="admin-pass">
-              Password {!backendStatus.supabaseConfigured && '(Optional in Local Preview)'}
-            </label>
+            <label htmlFor="admin-pass">Password</label>
             <input
               id="admin-pass"
               className="neo-input"
               type="password"
-              placeholder={backendStatus.supabaseConfigured ? 'Supabase Admin Password' : 'Leave blank for preview'}
+              required={backendStatus.supabaseConfigured}
+              placeholder="Enter admin password"
               value={loginPassword}
               onChange={(e) => setLoginPassword(e.target.value)}
             />
@@ -476,9 +460,8 @@ export default function AdminDashboard({ onExitAdmin }) {
                 </h2>
                 <p style={{ margin: 0, fontSize: 14.5 }}>
                   Every change you make here immediately updates the public{' '}
-                  <strong>Rojel Nigeria Limited</strong> landing page. Ready-to-deploy schemas and
-                  edge API code for <strong>Cloudflare D1</strong> and{' '}
-                  <strong>Supabase (Auth + Postgres + Storage)</strong> are already wired in.
+                  <strong>Rojel Nigeria Limited</strong> website and syncs securely to the live
+                  cloud server.
                 </p>
                 <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                   <button type="button" className="btn btn-dark btn-sm" onClick={() => setActiveTab('company')}>
@@ -491,7 +474,7 @@ export default function AdminDashboard({ onExitAdmin }) {
                     Open Inquiries Inbox ({newInquiryCount})
                   </button>
                   <button type="button" className="btn btn-sm" onClick={() => setActiveTab('backend')}>
-                    Configure Cloudflare + Supabase
+                    System &amp; Backup
                   </button>
                 </div>
               </div>
@@ -739,7 +722,7 @@ export default function AdminDashboard({ onExitAdmin }) {
                   </div>
                 </div>
                 <div className="neo-field">
-                  <label htmlFor="np-img">Site Photo URL (Optional — Supabase Storage or HTTPS URL)</label>
+                  <label htmlFor="np-img">Site Photo URL (Optional — paste HTTPS image URL)</label>
                   <input
                     id="np-img"
                     className="neo-input"
@@ -956,8 +939,8 @@ export default function AdminDashboard({ onExitAdmin }) {
                 Incoming Project Briefs &amp; Tender Inquiries ({inquiries.length})
               </h2>
               <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
-                Submissions from the landing page’s Interactive Project Brief Builder land here
-                automatically (and sync to Cloudflare D1 + Supabase Postgres once keys are added).
+                Submissions from the landing page’s Project Brief Builder appear here automatically
+                and are stored securely in the live database.
               </p>
 
               {inquiries.map((inq) => (
@@ -1021,8 +1004,8 @@ export default function AdminDashboard({ onExitAdmin }) {
                 Modular Feature Flags &amp; Unconfirmed Roadmap
               </h2>
               <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
-                Toggle upcoming admin modules as requirements are confirmed. Each slot is already
-                architected to plug into Cloudflare D1 and Supabase without refactoring.
+                Toggle upcoming admin modules as requirements are confirmed. Each slot is ready to
+                activate without refactoring the website.
               </p>
 
               {PLANNED_MODULES.map((mod) => {
@@ -1050,88 +1033,69 @@ export default function AdminDashboard({ onExitAdmin }) {
             </div>
           )}
 
-          {/* ---------------- 9. CLOUDFLARE D1 + SUPABASE SETUP ---------------- */}
+          {/* ---------------- 9. SYSTEM & BACKUP ---------------- */}
           {activeTab === 'backend' && (
             <>
               <div className="admin-form-grid">
                 <div className="admin-card">
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <span className="mono-tag">
-                      <Cloud size={13} /> CLOUDFLARE D1 + WORKERS
+                      <Cloud size={13} /> LIVE CONTENT SYNC
                     </span>
                     <span
                       style={{
                         fontFamily: 'var(--font-mono)',
                         fontSize: 11,
                         fontWeight: 700,
-                        color: backendStatus.cloudflareConfigured ? '#059669' : '#B45309',
+                        color: backendStatus.cloudConnected ? '#059669' : '#B45309',
                       }}
                     >
-                      {backendStatus.cloudflareConfigured ? '● CONNECTED' : '○ READY TO CONNECT'}
+                      {backendStatus.cloudConnected ? '● CONNECTED' : '○ STANDBY'}
                     </span>
                   </div>
                   <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
-                    Edge SQLite database for ultra-fast public site reads (`GET /api/site-content`)
-                    and authenticated admin updates. Files already generated in your repo:
+                    All edits to hero text, competences, projects, offices, and FAQs publish
+                    automatically to the live Rojel Nigeria Limited website.
                   </p>
-                  <code style={{ fontSize: 12, background: '#F4F4F5', padding: 12, borderRadius: 10, display: 'block' }}>
-                    wrangler.jsonc{'\n'}
-                    cloudflare/schema.sql{'\n'}
-                    cloudflare/worker.js
-                  </code>
                 </div>
 
                 <div className="admin-card">
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <span className="mono-tag is-dark">
-                      <Database size={13} /> SUPABASE AUTH + POSTGRES
+                      <Database size={13} /> ADMIN AUTH &amp; INBOX STORAGE
                     </span>
                     <span
                       style={{
                         fontFamily: 'var(--font-mono)',
                         fontSize: 11,
                         fontWeight: 700,
-                        color: backendStatus.supabaseConfigured ? '#059669' : '#B45309',
+                        color: backendStatus.cloudConnected ? '#059669' : '#B45309',
                       }}
                     >
-                      {backendStatus.supabaseConfigured ? '● CONNECTED' : '○ READY TO CONNECT'}
+                      {backendStatus.cloudConnected ? '● ACTIVE' : '○ LOCAL PREVIEW'}
                     </span>
                   </div>
                   <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
-                    Handles Admin Authentication (JWT), Postgres relational mirror with Row-Level
-                    Security (RLS), and `rojel-media` Storage bucket for site photography &amp; PDFs:
+                    Protected administrator sign-in and encrypted cloud persistence for incoming
+                    client project briefs and site content backups.
                   </p>
-                  <code style={{ fontSize: 12, background: '#F4F4F5', padding: 12, borderRadius: 10, display: 'block' }}>
-                    supabase/schema.sql{'\n'}
-                    src/lib/dataService.js{'\n'}
-                    .env.example
-                  </code>
                 </div>
               </div>
 
               <div className="admin-card is-dark">
                 <h3 style={{ fontFamily: 'var(--font-display)', margin: 0, fontSize: 20, color: '#F5C400' }}>
-                  Quick Activation (.env.local)
+                  Site Data Backup &amp; Recovery
                 </h3>
-                <pre
-                  style={{
-                    margin: 0,
-                    fontSize: 12.5,
-                    fontFamily: 'var(--font-mono)',
-                    color: '#E4E4E7',
-                    overflowX: 'auto',
-                  }}
-                >
-{`VITE_CLOUDFLARE_API_URL=https://rojel-nigeria-api.<your-subdomain>.workers.dev
-VITE_SUPABASE_URL=https://<your-project>.supabase.co
-VITE_SUPABASE_ANON_KEY=<your-supabase-anon-key>`}
-                </pre>
+                <p style={{ margin: 0, fontSize: 14, color: '#D4D4D8' }}>
+                  Download a complete JSON snapshot of your current website content and tender
+                  inquiries, or restore the site to the official Rojel Nigeria Limited baseline.
+                </p>
                 <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
                   <button type="button" className="btn btn-gold btn-sm" onClick={handleExportJson}>
-                    <Download size={14} /> Export Current CMS JSON
+                    <Download size={14} /> Export Site Backup (JSON)
                   </button>
                   <button type="button" className="btn btn-sm" onClick={resetToDefaults}>
-                    <RotateCcw size={14} /> Reset Local Preview to Defaults
+                    <RotateCcw size={14} /> Reset to Official Defaults
                   </button>
                 </div>
               </div>
