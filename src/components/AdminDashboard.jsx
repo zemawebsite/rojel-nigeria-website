@@ -14,14 +14,18 @@ import {
   ListChecks,
   Lock,
   LogOut,
+  Pencil,
   Plus,
   RotateCcw,
   Save,
   Sliders,
   Trash2,
+  Upload,
   Users,
+  X,
 } from 'lucide-react';
 import { useSiteContent } from '../context/SiteContentContext';
+import { uploadProjectImage } from '../lib/dataService';
 import { RojelLogo } from './RojelArtwork';
 
 const TABS = [
@@ -92,6 +96,19 @@ export default function AdminDashboard({ onExitAdmin }) {
   const [companyDraft, setCompanyDraft] = useState(content.company);
   const [marqueeDarkText, setMarqueeDarkText] = useState(content.marqueeDark.join(' | '));
   const [marqueeGoldText, setMarqueeGoldText] = useState(content.marqueeGold.join(' | '));
+
+  // Section heading & intro draft for "Built for high-stakes sites."
+  const [reelSectionDraft, setReelSectionDraft] = useState({
+    heading: content.reelSection?.heading || 'Built for high-stakes sites.',
+    subtitle:
+      content.reelSection?.subtitle ||
+      'Scroll through Rojel Nigeria Limited’s completed roads, institutional buildings, and heavy equipment facilities. Click any card to view the full uncropped photo & specs.',
+  });
+
+  // Inline editor state for existing projects
+  const [editingProjId, setEditingProjId] = useState(null);
+  const [editProjDraft, setEditProjDraft] = useState(null);
+  const [uploadingTarget, setUploadingTarget] = useState('');
 
   // New Competence form
   const [newCompText, setNewCompText] = useState('');
@@ -268,7 +285,75 @@ export default function AdminDashboard({ onExitAdmin }) {
     });
   };
 
+  const handleSaveReelSection = async (e) => {
+    e.preventDefault();
+    await persistContent((prev) => ({
+      ...prev,
+      reelSection: {
+        heading: reelSectionDraft.heading.trim() || 'Built for high-stakes sites.',
+        subtitle: reelSectionDraft.subtitle.trim(),
+      },
+    }));
+  };
+
+  const handleUploadImage = async (file, target) => {
+    if (!file) return;
+    setUploadingTarget(target);
+    try {
+      const publicUrl = await uploadProjectImage(file);
+      if (target === 'new') {
+        setNewProj((prev) => ({ ...prev, imageUrl: publicUrl }));
+      } else if (target === 'edit') {
+        setEditProjDraft((prev) => (prev ? { ...prev, imageUrl: publicUrl } : prev));
+      }
+    } finally {
+      setUploadingTarget('');
+    }
+  };
+
+  const handleStartEditProject = (proj) => {
+    setEditingProjId(proj.id);
+    setEditProjDraft({
+      id: proj.id,
+      title: proj.title || '',
+      tag: proj.tag || '',
+      terrain: proj.terrain || '',
+      specs: proj.specs || '',
+      imageUrl: proj.imageUrl || '',
+      cadType: proj.cadType || 'bridge',
+      frameColor: proj.frameColor || '#F5C400',
+    });
+  };
+
+  const handleSaveEditProject = async (e) => {
+    e.preventDefault();
+    if (!editProjDraft || !editProjDraft.title.trim()) return;
+    await persistContent((prev) => ({
+      ...prev,
+      projects: prev.projects.map((p) =>
+        p.id === editProjDraft.id
+          ? {
+              ...p,
+              title: editProjDraft.title.trim(),
+              tag: editProjDraft.tag.trim() || p.tag,
+              terrain: editProjDraft.terrain.trim() || p.terrain,
+              specs: editProjDraft.specs.trim(),
+              imageUrl: editProjDraft.imageUrl.trim() || undefined,
+              cadType: editProjDraft.cadType,
+              frameColor: editProjDraft.frameColor,
+            }
+          : p
+      ),
+    }));
+    setEditingProjId(null);
+    setEditProjDraft(null);
+  };
+
   const handleDeleteProject = async (id) => {
+    if (editingProjId === id) {
+      setEditingProjId(null);
+      setEditProjDraft(null);
+    }
     await persistContent((prev) => ({
       ...prev,
       projects: prev.projects.filter((p) => p.id !== id),
@@ -670,9 +755,40 @@ export default function AdminDashboard({ onExitAdmin }) {
           {/* ---------------- 4. PROJECTS SHOWCASE ---------------- */}
           {activeTab === 'projects' && (
             <>
+              <form className="admin-card" onSubmit={handleSaveReelSection}>
+                <h2 style={{ fontFamily: 'var(--font-display)', margin: 0, fontSize: 22 }}>
+                  Showcase Section Title &amp; Intro Write-Up
+                </h2>
+                <div className="neo-field">
+                  <label htmlFor="rs-heading">Section Heading</label>
+                  <input
+                    id="rs-heading"
+                    className="neo-input"
+                    value={reelSectionDraft.heading}
+                    onChange={(e) => setReelSectionDraft({ ...reelSectionDraft, heading: e.target.value })}
+                    required
+                  />
+                </div>
+                <div className="neo-field">
+                  <label htmlFor="rs-sub">Section Intro Write-Up</label>
+                  <textarea
+                    id="rs-sub"
+                    rows={2}
+                    className="neo-textarea"
+                    value={reelSectionDraft.subtitle}
+                    onChange={(e) => setReelSectionDraft({ ...reelSectionDraft, subtitle: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <button type="submit" className="btn btn-gold btn-sm">
+                    <Save size={14} /> Save Section Heading &amp; Intro
+                  </button>
+                </div>
+              </form>
+
               <form className="admin-card is-butter" onSubmit={handleAddProject}>
                 <h2 style={{ fontFamily: 'var(--font-display)', margin: 0, fontSize: 22 }}>
-                  Add New Project to Horizontal Reel
+                  Add New Project Card
                 </h2>
                 <div className="admin-form-grid">
                   <div className="neo-field">
@@ -705,34 +821,58 @@ export default function AdminDashboard({ onExitAdmin }) {
                     />
                   </div>
                   <div className="neo-field">
-                    <label htmlFor="np-cad">CAD Graphic Fallback (if no photo URL)</label>
+                    <label htmlFor="np-frame">Card Frame Color</label>
                     <select
-                      id="np-cad"
+                      id="np-frame"
                       className="neo-select"
-                      value={newProj.cadType}
-                      onChange={(e) => setNewProj({ ...newProj, cadType: e.target.value })}
+                      value={newProj.frameColor}
+                      onChange={(e) => setNewProj({ ...newProj, frameColor: e.target.value })}
                     >
-                      <option value="bridge">Highway &amp; Bridge Elevation</option>
-                      <option value="oilpad">Swamp Drilling Pad &amp; Reservoir</option>
-                      <option value="marine">Offshore Steel &amp; Flow-Lines</option>
-                      <option value="factory">Industrial Factory &amp; High-Rise</option>
-                      <option value="waste">Waste Treatment Plant</option>
-                      <option value="hydraulic">Retaining Dam &amp; Hydraulics</option>
+                      <option value="#F5C400">Rojel Gold</option>
+                      <option value="#1E1E1E">Carbon Black</option>
                     </select>
                   </div>
                 </div>
+
                 <div className="neo-field">
-                  <label htmlFor="np-img">Site Photo URL (Optional — paste HTTPS image URL)</label>
-                  <input
-                    id="np-img"
-                    className="neo-input"
-                    placeholder="https://... (leave blank to use Rojel CAD schematic)"
-                    value={newProj.imageUrl}
-                    onChange={(e) => setNewProj({ ...newProj, imageUrl: e.target.value })}
-                  />
+                  <label htmlFor="np-img">Project Photo (Upload File or Paste URL)</label>
+                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+                    <label className="btn btn-sm" style={{ cursor: 'pointer' }}>
+                      <Upload size={14} />{' '}
+                      {uploadingTarget === 'new' ? 'Uploading Photo...' : 'Upload Photo'}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        style={{ display: 'none' }}
+                        onChange={(e) => handleUploadImage(e.target.files?.[0], 'new')}
+                      />
+                    </label>
+                    <input
+                      id="np-img"
+                      className="neo-input"
+                      style={{ flex: '1 1 260px' }}
+                      placeholder="Or paste HTTPS image URL..."
+                      value={newProj.imageUrl}
+                      onChange={(e) => setNewProj({ ...newProj, imageUrl: e.target.value })}
+                    />
+                  </div>
+                  {newProj.imageUrl && (
+                    <img
+                      src={newProj.imageUrl}
+                      alt="New project preview"
+                      style={{
+                        marginTop: 8,
+                        maxHeight: 140,
+                        borderRadius: 10,
+                        border: '2px solid #1E1E1E',
+                        objectFit: 'cover',
+                      }}
+                    />
+                  )}
                 </div>
+
                 <div className="neo-field">
-                  <label htmlFor="np-specs">Technical Scope &amp; Deliverables</label>
+                  <label htmlFor="np-specs">Write-Up / Technical Scope</label>
                   <textarea
                     id="np-specs"
                     rows={2}
@@ -743,30 +883,211 @@ export default function AdminDashboard({ onExitAdmin }) {
                   />
                 </div>
                 <div>
-                  <button type="submit" className="btn btn-dark btn-sm">
-                    <Plus size={15} /> Publish Project to Live Reel
+                  <button type="submit" className="btn btn-dark btn-sm" disabled={uploadingTarget === 'new'}>
+                    <Plus size={15} /> Publish Project to Live Showcase
                   </button>
                 </div>
               </form>
 
               <div className="admin-card">
                 <h3 style={{ fontFamily: 'var(--font-display)', margin: 0, fontSize: 20 }}>
-                  Published Reel Projects ({content.projects.length})
+                  Published Showcase Projects ({content.projects.length})
                 </h3>
-                {content.projects.map((p) => (
-                  <div key={p.id} className="admin-row-item">
-                    <div>
-                      <span className="mono-tag is-paper" style={{ padding: '3px 8px', fontSize: 10, marginRight: 8 }}>
-                        {p.tag} • {p.terrain}
-                      </span>
-                      <div style={{ fontWeight: 800, fontSize: 16, marginTop: 6 }}>{p.title}</div>
-                      <div style={{ fontSize: 13.5, color: 'var(--muted)', marginTop: 4 }}>{p.specs}</div>
+                <p style={{ margin: 0, fontSize: 13.5, color: 'var(--muted)' }}>
+                  Click <strong>Edit</strong> on any card to change its photo, title, location, or
+                  write-up. Changes update the live site immediately.
+                </p>
+                {content.projects.map((p) => {
+                  const isEditing = editingProjId === p.id && editProjDraft;
+                  if (isEditing) {
+                    return (
+                      <form
+                        key={p.id}
+                        onSubmit={handleSaveEditProject}
+                        className="admin-row-item"
+                        style={{
+                          flexDirection: 'column',
+                          alignItems: 'stretch',
+                          gap: 12,
+                          background: '#FFF8DF',
+                          borderColor: '#1E1E1E',
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <strong style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5 }}>
+                            EDITING PROJECT CARD
+                          </strong>
+                          <button
+                            type="button"
+                            className="btn btn-sm"
+                            onClick={() => {
+                              setEditingProjId(null);
+                              setEditProjDraft(null);
+                            }}
+                          >
+                            <X size={14} /> Cancel
+                          </button>
+                        </div>
+
+                        <div className="admin-form-grid">
+                          <div className="neo-field">
+                            <label htmlFor={`ep-title-${p.id}`}>Project Title</label>
+                            <input
+                              id={`ep-title-${p.id}`}
+                              className="neo-input"
+                              value={editProjDraft.title}
+                              onChange={(e) =>
+                                setEditProjDraft({ ...editProjDraft, title: e.target.value })
+                              }
+                              required
+                            />
+                          </div>
+                          <div className="neo-field">
+                            <label htmlFor={`ep-tag-${p.id}`}>Discipline Tag</label>
+                            <input
+                              id={`ep-tag-${p.id}`}
+                              className="neo-input"
+                              value={editProjDraft.tag}
+                              onChange={(e) =>
+                                setEditProjDraft({ ...editProjDraft, tag: e.target.value })
+                              }
+                            />
+                          </div>
+                          <div className="neo-field">
+                            <label htmlFor={`ep-terrain-${p.id}`}>Location / Terrain</label>
+                            <input
+                              id={`ep-terrain-${p.id}`}
+                              className="neo-input"
+                              value={editProjDraft.terrain}
+                              onChange={(e) =>
+                                setEditProjDraft({ ...editProjDraft, terrain: e.target.value })
+                              }
+                            />
+                          </div>
+                          <div className="neo-field">
+                            <label htmlFor={`ep-frame-${p.id}`}>Card Frame Color</label>
+                            <select
+                              id={`ep-frame-${p.id}`}
+                              className="neo-select"
+                              value={editProjDraft.frameColor}
+                              onChange={(e) =>
+                                setEditProjDraft({ ...editProjDraft, frameColor: e.target.value })
+                              }
+                            >
+                              <option value="#F5C400">Rojel Gold</option>
+                              <option value="#1E1E1E">Carbon Black</option>
+                            </select>
+                          </div>
+                        </div>
+
+                        <div className="neo-field">
+                          <label htmlFor={`ep-img-${p.id}`}>Change Project Photo</label>
+                          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+                            <label className="btn btn-sm" style={{ cursor: 'pointer' }}>
+                              <Upload size={14} />{' '}
+                              {uploadingTarget === 'edit' ? 'Uploading Photo...' : 'Upload New Photo'}
+                              <input
+                                type="file"
+                                accept="image/*"
+                                style={{ display: 'none' }}
+                                onChange={(e) => handleUploadImage(e.target.files?.[0], 'edit')}
+                              />
+                            </label>
+                            <input
+                              id={`ep-img-${p.id}`}
+                              className="neo-input"
+                              style={{ flex: '1 1 260px' }}
+                              placeholder="Or paste HTTPS image URL..."
+                              value={editProjDraft.imageUrl}
+                              onChange={(e) =>
+                                setEditProjDraft({ ...editProjDraft, imageUrl: e.target.value })
+                              }
+                            />
+                          </div>
+                          {editProjDraft.imageUrl && (
+                            <img
+                              src={editProjDraft.imageUrl}
+                              alt={editProjDraft.title}
+                              style={{
+                                marginTop: 8,
+                                maxHeight: 150,
+                                borderRadius: 10,
+                                border: '2px solid #1E1E1E',
+                                objectFit: 'cover',
+                              }}
+                            />
+                          )}
+                        </div>
+
+                        <div className="neo-field">
+                          <label htmlFor={`ep-specs-${p.id}`}>Write-Up / Description</label>
+                          <textarea
+                            id={`ep-specs-${p.id}`}
+                            rows={3}
+                            className="neo-textarea"
+                            value={editProjDraft.specs}
+                            onChange={(e) =>
+                              setEditProjDraft({ ...editProjDraft, specs: e.target.value })
+                            }
+                          />
+                        </div>
+
+                        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                          <button
+                            type="submit"
+                            className="btn btn-gold btn-sm"
+                            disabled={uploadingTarget === 'edit'}
+                          >
+                            <Save size={14} /> Save Project Changes
+                          </button>
+                        </div>
+                      </form>
+                    );
+                  }
+
+                  return (
+                    <div key={p.id} className="admin-row-item" style={{ gap: 14, flexWrap: 'wrap' }}>
+                      {p.imageUrl && (
+                        <img
+                          src={p.imageUrl}
+                          alt={p.title}
+                          style={{
+                            width: 88,
+                            height: 66,
+                            borderRadius: 10,
+                            border: '2px solid #1E1E1E',
+                            objectFit: 'cover',
+                            flexShrink: 0,
+                          }}
+                        />
+                      )}
+                      <div style={{ flex: '1 1 260px' }}>
+                        <span className="mono-tag is-paper" style={{ padding: '3px 8px', fontSize: 10, marginRight: 8 }}>
+                          {p.tag} • {p.terrain}
+                        </span>
+                        <div style={{ fontWeight: 800, fontSize: 16, marginTop: 6 }}>{p.title}</div>
+                        <div style={{ fontSize: 13.5, color: 'var(--muted)', marginTop: 4 }}>{p.specs}</div>
+                      </div>
+                      <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
+                        <button
+                          type="button"
+                          className="btn btn-gold btn-sm"
+                          onClick={() => handleStartEditProject(p)}
+                        >
+                          <Pencil size={14} /> Edit
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-sm"
+                          onClick={() => handleDeleteProject(p.id)}
+                          aria-label={`Delete ${p.title}`}
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
                     </div>
-                    <button type="button" className="btn btn-sm" onClick={() => handleDeleteProject(p.id)}>
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </>
           )}

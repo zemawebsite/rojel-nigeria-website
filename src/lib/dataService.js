@@ -66,6 +66,11 @@ export function getDefaultSiteContent() {
     flagshipCards: FLAGSHIP_TERRAIN_CARDS,
     servicePillars: SERVICE_PILLARS,
     competences: ALL_17_COMPETENCES,
+    reelSection: {
+      heading: 'Built for high-stakes sites.',
+      subtitle:
+        'Scroll through Rojel Nigeria Limited’s completed roads, institutional buildings, and heavy equipment facilities. Click any card to view the full uncropped photo & specs.',
+    },
     projects: REEL_PROJECTS.filter((p) => p.type === 'card'),
     roadmap: EPC_ROADMAP,
     offices: REGIONAL_OFFICES,
@@ -345,4 +350,47 @@ export async function updateInquiryStatus(id, status, accessToken = null) {
 export function resetLocalCms() {
   localStorage.removeItem(STORAGE_KEY_CONTENT);
   return getDefaultSiteContent();
+}
+
+/* ---------------- UPLOAD PROJECT IMAGE TO CLOUD STORAGE ---------------- */
+export async function uploadProjectImage(file) {
+  if (!file) throw new Error('No file selected');
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+  const safeName = `projects/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+  if (supabase) {
+    try {
+      const { error } = await supabase.storage
+        .from('rojel-media')
+        .upload(safeName, file, { cacheControl: '3600', upsert: false });
+      if (!error) {
+        const { data } = supabase.storage.from('rojel-media').getPublicUrl(safeName);
+        if (data?.publicUrl) return data.publicUrl;
+      }
+    } catch {
+      // Fall through to compressed data URL fallback
+    }
+  }
+
+  // Fallback: compress to a lightweight JPEG data URL for instant preview
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 1200;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.onerror = () => resolve(String(reader.result));
+      img.src = String(reader.result);
+    };
+    reader.onerror = () => reject(new Error('Could not read image file'));
+    reader.readAsDataURL(file);
+  });
 }

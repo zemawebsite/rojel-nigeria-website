@@ -1693,8 +1693,8 @@ a {
    NATIVE LIGHTBOX DIALOG
    ========================================================================== */
 dialog.neo-lightbox {
-  max-width: min(760px, calc(100vw - 28px));
-  max-height: min(90svh, 740px);
+  max-width: min(900px, calc(100vw - 24px));
+  max-height: min(92svh, 820px);
   width: 100%;
   border: var(--line);
   border-radius: 22px;
@@ -1731,13 +1731,87 @@ dialog.neo-lightbox[open] {
 }
 
 .neo-lightbox-media {
-  height: clamp(180px, 34vh, 290px);
+  position: relative;
+  height: clamp(270px, 48vh, 430px);
   background: #141417;
   border-bottom: 3px solid #1e1e1e;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.neo-lightbox-media.is-zoomable {
+  cursor: zoom-in;
+}
+
+.neo-fullscreen-trigger {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 2px solid #1e1e1e;
+  background: rgba(245, 196, 0, 0.94);
+  color: #1e1e1e;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #1e1e1e;
+  transition: transform 0.14s ease;
+}
+
+.neo-fullscreen-trigger:hover {
+  transform: translateY(-2px);
+}
+
+.neo-fullscreen-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(10, 10, 14, 0.96);
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  gap: 12px;
+}
+
+.neo-fullscreen-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 16px;
+  background: rgba(30, 30, 36, 0.92);
+  border: 2px solid rgba(245, 196, 0, 0.4);
+  border-radius: 14px;
+}
+
+.neo-fullscreen-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.neo-fullscreen-stage img {
+  max-width: 96vw;
+  max-height: calc(100vh - 108px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
+  border: 2.5px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
 }
 
 .neo-lightbox-body {

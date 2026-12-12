@@ -19,6 +19,12 @@ export default function PinnedProjectReel({ onScopeProject }) {
   const trackRef = useRef(null);
   const dialogRef = useRef(null);
   const [activeProject, setActiveProject] = useState(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const reelHeading = content.reelSection?.heading || 'Built for high-stakes sites.';
+  const reelSubtitle =
+    content.reelSection?.subtitle ||
+    'Scroll through Rojel Nigeria Limited’s completed roads, institutional buildings, and heavy equipment facilities. Click any card to view the full uncropped photo & specs.';
 
   // Interleave chapter markers cleanly with dynamic CMS projects
   const reelItems = [];
@@ -60,14 +66,31 @@ export default function PinnedProjectReel({ onScopeProject }) {
   }, []);
 
   const openModal = (item) => {
+    setIsFullscreen(false);
     setActiveProject(item);
     setTimeout(() => dialogRef.current?.showModal(), 0);
   };
 
   const closeModal = () => {
+    setIsFullscreen(false);
     dialogRef.current?.close();
     setActiveProject(null);
   };
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const handleCancel = (e) => {
+      if (isFullscreen) {
+        e.preventDefault();
+        setIsFullscreen(false);
+      } else {
+        setActiveProject(null);
+      }
+    };
+    dialog.addEventListener('cancel', handleCancel);
+    return () => dialog.removeEventListener('cancel', handleCancel);
+  }, [isFullscreen]);
 
   return (
     <section id="reel" ref={wrapRef} className="section bg-cream reel-section">
@@ -77,12 +100,9 @@ export default function PinnedProjectReel({ onScopeProject }) {
             <span className="mono-tag" style={{ marginBottom: 10 }}>
               <span className="dot" /> COMPLETED PROJECTS SHOWCASE
             </span>
-            <h2 className="flex-head">Built for high-stakes sites.</h2>
+            <h2 className="flex-head">{reelHeading}</h2>
           </div>
-          <p className="lede">
-            Scroll through Rojel Nigeria Limited’s completed roads, institutional buildings, and
-            heavy equipment facilities. Click any card to view the full uncropped photo &amp; specs.
-          </p>
+          <p className="lede">{reelSubtitle}</p>
         </div>
       </div>
 
@@ -192,13 +212,31 @@ export default function PinnedProjectReel({ onScopeProject }) {
               </button>
             </div>
             <div className="neo-lightbox-scroll" data-lenis-prevent>
-              <div className="neo-lightbox-media">
+              <div
+                className={`neo-lightbox-media ${activeProject.imageUrl ? 'is-zoomable' : ''}`}
+                onClick={() => {
+                  if (activeProject.imageUrl) setIsFullscreen(true);
+                }}
+              >
                 {activeProject.imageUrl ? (
-                  <img
-                    src={activeProject.imageUrl}
-                    alt={activeProject.title}
-                    style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-                  />
+                  <>
+                    <img
+                      src={activeProject.imageUrl}
+                      alt={activeProject.title}
+                      style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                    />
+                    <button
+                      type="button"
+                      className="neo-fullscreen-trigger"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setIsFullscreen(true);
+                      }}
+                      aria-label="View image in full screen"
+                    >
+                      <Maximize2 size={14} strokeWidth={2.6} /> Full Screen
+                    </button>
+                  </>
                 ) : (
                   <EngineeringCadSvg type={activeProject.cadType} />
                 )}
@@ -224,7 +262,45 @@ export default function PinnedProjectReel({ onScopeProject }) {
               >
                 Request Quote for Similar Scope <ArrowRight size={15} />
               </button>
+              {activeProject.imageUrl && (
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={() => setIsFullscreen(true)}
+                >
+                  <Maximize2 size={14} /> View Full Screen
+                </button>
+              )}
             </div>
+
+            {isFullscreen && activeProject.imageUrl && (
+              <div
+                className="neo-fullscreen-viewer"
+                onClick={() => setIsFullscreen(false)}
+                role="dialog"
+                aria-label={`${activeProject.title} full screen image`}
+              >
+                <div className="neo-fullscreen-bar" onClick={(e) => e.stopPropagation()}>
+                  <span style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: 16, color: '#FFFFFF' }}>
+                    {activeProject.title}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn-gold btn-sm"
+                    onClick={() => setIsFullscreen(false)}
+                  >
+                    <X size={15} /> Exit Full Screen
+                  </button>
+                </div>
+                <div className="neo-fullscreen-stage">
+                  <img
+                    src={activeProject.imageUrl}
+                    alt={activeProject.title}
+                    onClick={(e) => e.stopPropagation()}
+                  />
+                </div>
+              </div>
+            )}
           </>
         )}
       </dialog>
