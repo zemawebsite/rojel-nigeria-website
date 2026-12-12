@@ -727,10 +727,7 @@ export default function AdminDashboard({ onExitAdmin }) {
       {/* Right Main Area */}
       <div className="admin-main">
         <header className="admin-topbar">
-          <div>
-            <span className="mono-tag is-butter" style={{ marginRight: 10 }}>
-              {backendStatus.activeMode}
-            </span>
+          <div style={{ minWidth: 0 }}>
             <strong style={{ fontFamily: 'var(--font-display)', fontSize: 20 }}>
               {TABS.find((t) => t.id === activeTab)?.label}
             </strong>
@@ -742,7 +739,7 @@ export default function AdminDashboard({ onExitAdmin }) {
                 <CheckCircle2 size={14} /> {syncMessage}
               </span>
             )}
-            <button type="button" className="btn btn-sm" onClick={handleExportJson}>
+            <button type="button" className="btn btn-sm admin-desktop-export" onClick={handleExportJson}>
               <Download size={14} /> Export JSON
             </button>
           </div>
