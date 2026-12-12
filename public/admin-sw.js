@@ -33,8 +33,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(payload.title, {
       body: payload.body,
-      icon: '/rojel-nigeria-website/images/rojel-logo-upscaled.png',
-      badge: '/rojel-nigeria-website/images/rojel-logo-upscaled.png',
+      icon: '/rojel-nigeria-website/icons/rojel-admin-192.png',
+      badge: '/rojel-nigeria-website/icons/rojel-admin-192.png',
       tag: payload.tag || 'rojel-admin-alert',
       renotify: true,
       silent: false, // Uses the device's default system notification sound!

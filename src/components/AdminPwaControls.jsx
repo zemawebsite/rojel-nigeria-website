@@ -38,6 +38,16 @@ export default function AdminPwaControls({ accessToken }) {
     }
     linkEl.href = manifestHref;
 
+    // Also attach Apple Touch Icon ONLY while on /admin (zero white background)
+    let appleEl = document.querySelector('link[rel="apple-touch-icon"]');
+    const createdApple = !appleEl;
+    if (!appleEl) {
+      appleEl = document.createElement('link');
+      appleEl.rel = 'apple-touch-icon';
+      document.head.appendChild(appleEl);
+    }
+    appleEl.href = `${base}icons/rojel-admin-192.png`;
+
     // Detect standalone installed mode
     if (
       window.matchMedia('(display-mode: standalone)').matches ||

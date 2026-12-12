@@ -2,7 +2,7 @@
   "id": "/rojel-nigeria-website/admin",
   "name": "Rojel Nigeria Admin Portal",
   "short_name": "Rojel Admin",
-  "description": "Installable Admin Portal for Rojel Nigeria Limited with real-time consultation & project notifications.",
+  "description": "Installable Admin Portal for Rojel Nigeria Limited with real-time consultation, appointment & newsletter notifications.",
   "start_url": "/rojel-nigeria-website/admin",
   "scope": "/rojel-nigeria-website/",
   "display": "standalone",
@@ -11,13 +11,13 @@
   "theme_color": "#141417",
   "icons": [
     {
-      "src": "/rojel-nigeria-website/images/rojel-logo-upscaled.png",
+      "src": "/rojel-nigeria-website/icons/rojel-admin-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     },
     {
-      "src": "/rojel-nigeria-website/images/rojel-logo-upscaled.png",
+      "src": "/rojel-nigeria-website/icons/rojel-admin-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
