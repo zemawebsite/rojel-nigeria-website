@@ -15,9 +15,55 @@ import RegionalOffices from './components/RegionalOffices';
 import FaqAndPitch from './components/FaqAndPitch';
 import FooterBookend from './components/FooterBookend';
 import AdminDashboard from './components/AdminDashboard';
+import SiteTour from './components/SiteTour';
 import { useSiteContent } from './context/SiteContentContext';
 
 gsap.registerPlugin(ScrollTrigger);
+
+const PUBLIC_TOUR_STEPS = [
+  {
+    id: 'welcome',
+    selector: '[data-tour="hero-brand"]',
+    title: 'Welcome to Rojel Nigeria Limited',
+    description:
+      'Explore our Major Construction Works & Engineering capabilities. You can even drag and spin the interactive Rojel 3D cube right beside our emblem.',
+  },
+  {
+    id: 'services',
+    selector: '#services',
+    title: 'Flagship Engineering Divisions',
+    description:
+      'Hover over any 3D tilt card to inspect our Civil Works & Bridges, Oil & Gas EPC, and Marine & Structural Steel divisions.',
+  },
+  {
+    id: 'projects',
+    selector: '#reel',
+    title: 'Completed Projects Showcase',
+    description:
+      'Scroll horizontally through our real completed roads, university halls, and equipment yard. Click any project card to read full specs or expand photos to Full Screen.',
+  },
+  {
+    id: 'competences',
+    selector: '#competences',
+    title: '17 Certified Core Competences',
+    description:
+      'Filter all 17 engineering disciplines by category—Civil, Oil & Gas, Marine, Steel, or Environmental—and click any item to request a quote.',
+  },
+  {
+    id: 'offices',
+    selector: '#offices',
+    title: 'Head Office & Regional Hubs',
+    description:
+      'Connect directly with our Enugu Headquarters, Port Harcourt, and Abuja operational offices with one-tap call and map directions.',
+  },
+  {
+    id: 'brief',
+    selector: '#brief',
+    title: 'Start a Project Brief',
+    description:
+      'Ready to mobilize? Fill out your scope and terrain here—your brief is delivered straight to the Rojel engineering team.',
+  },
+];
 
 function LandingPage({ onOpenAdmin }) {
   const { content } = useSiteContent();
@@ -125,6 +171,13 @@ function LandingPage({ onOpenAdmin }) {
         <FaqAndPitch onNavigate={scrollToSection} />
       </main>
       <FooterBookend onNavigate={scrollToSection} onOpenAdmin={onOpenAdmin} />
+      <SiteTour
+        steps={PUBLIC_TOUR_STEPS}
+        storageKey="rojel_public_tour_seen_v1"
+        tourLabel="Site Tour"
+        onScrollToTarget={scrollToSection}
+        onScrollToTop={() => scrollToSection('#top')}
+      />
     </>
   );
 }

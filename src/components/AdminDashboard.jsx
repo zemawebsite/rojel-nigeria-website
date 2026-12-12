@@ -27,6 +27,58 @@ import {
 import { useSiteContent } from '../context/SiteContentContext';
 import { uploadProjectImage } from '../lib/dataService';
 import { RojelLogo } from './RojelArtwork';
+import SiteTour from './SiteTour';
+
+const ADMIN_TOUR_STEPS = [
+  {
+    id: 'admin-overview',
+    tab: 'overview',
+    selector: '[data-tour="admin-tab-overview"]',
+    title: 'Welcome to Rojel Admin Portal',
+    description:
+      'Monitor your live counts of competences, portfolio projects, regional offices, and incoming client tender briefs from one control center.',
+  },
+  {
+    id: 'admin-company',
+    tab: 'company',
+    selector: '[data-tour="admin-tab-company"]',
+    title: 'Edit Company & Hero Content',
+    description:
+      'Update the hero headline, subtitle, marquee banners, primary phone number, email address, and head office details anytime.',
+  },
+  {
+    id: 'admin-projects',
+    tab: 'projects',
+    selector: '[data-tour="admin-tab-projects"]',
+    title: 'Manage Projects Showcase & Photos',
+    description:
+      'Edit any project card’s write-up, upload new site photos directly from your device, change the section intro, or publish brand-new projects.',
+  },
+  {
+    id: 'admin-competences',
+    tab: 'competences',
+    selector: '[data-tour="admin-tab-competences"]',
+    title: 'Update 17 Competences',
+    description:
+      'Add new engineering competences or manage existing items in the live technical schedule.',
+  },
+  {
+    id: 'admin-inquiries',
+    tab: 'inquiries',
+    selector: '[data-tour="admin-tab-inquiries"]',
+    title: 'Project Brief Inbox',
+    description:
+      'Every client quote submitted on the public website lands here automatically so your team can review briefs and update their status.',
+  },
+  {
+    id: 'admin-backup',
+    tab: 'backend',
+    selector: '[data-tour="admin-tab-backend"]',
+    title: 'System Status & Backups',
+    description:
+      'Check live sync status, download full JSON backups of your website data, or reset to official defaults whenever needed.',
+  },
+];
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
@@ -465,6 +517,7 @@ export default function AdminDashboard({ onExitAdmin }) {
               <button
                 key={t.id}
                 type="button"
+                data-tour={`admin-tab-${t.id}`}
                 className={`admin-nav-btn ${activeTab === t.id ? 'is-active' : ''}`}
                 onClick={() => setActiveTab(t.id)}
               >
@@ -1424,6 +1477,16 @@ export default function AdminDashboard({ onExitAdmin }) {
           )}
         </main>
       </div>
+
+      <SiteTour
+        steps={ADMIN_TOUR_STEPS}
+        storageKey="rojel_admin_tour_seen_v1"
+        tourLabel="Admin Tour"
+        onStepChange={(step) => {
+          if (step?.tab) setActiveTab(step.tab);
+        }}
+        onScrollToTop={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      />
     </div>
   );
 }

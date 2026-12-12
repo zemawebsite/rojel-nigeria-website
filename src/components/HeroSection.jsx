@@ -144,7 +144,7 @@ export default function HeroSection({ onNavigate }) {
         <SteelBracket id="braceL" side="left" className="hero-bracket" />
 
         <div className="hero-core">
-          <div className="hero-brand-row">
+          <div className="hero-brand-row" data-tour="hero-brand">
             <h1 className="hero-wordmark" aria-label="Rojel Nigeria Limited">
               {word.split('').map((ch, i) => (
                 <span key={i} className="char">
