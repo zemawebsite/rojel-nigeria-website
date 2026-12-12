@@ -204,26 +204,26 @@ export default function PinnedProjectReel({ onScopeProject }) {
                 )}
               </div>
               <div className="neo-lightbox-body">
-                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(22px, 3vw, 28px)', fontWeight: 800, margin: 0 }}>
+                <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(20px, 2.8vw, 26px)', fontWeight: 800, margin: 0 }}>
                   {activeProject.title}
                 </h3>
-                <p style={{ margin: 0, fontSize: 15, color: 'var(--muted)', lineHeight: 1.6 }}>
+                <p style={{ margin: 0, fontSize: 15, color: 'var(--muted)', lineHeight: 1.55 }}>
                   {activeProject.specs}
                 </p>
-                <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 4 }}>
-                  <button
-                    type="button"
-                    className="btn btn-gold"
-                    onClick={() => {
-                      const p = activeProject;
-                      closeModal();
-                      onScopeProject?.(p.title, p.terrain);
-                    }}
-                  >
-                    Request Quote for Similar Scope <ArrowRight size={15} />
-                  </button>
-                </div>
               </div>
+            </div>
+            <div className="neo-lightbox-foot">
+              <button
+                type="button"
+                className="btn btn-gold"
+                onClick={() => {
+                  const p = activeProject;
+                  closeModal();
+                  onScopeProject?.(p.title, p.terrain);
+                }}
+              >
+                Request Quote for Similar Scope <ArrowRight size={15} />
+              </button>
             </div>
           </>
         )}

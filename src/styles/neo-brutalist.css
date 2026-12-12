@@ -1731,7 +1731,7 @@ dialog.neo-lightbox[open] {
 }
 
 .neo-lightbox-media {
-  height: clamp(210px, 38vh, 320px);
+  height: clamp(180px, 34vh, 290px);
   background: #141417;
   border-bottom: 3px solid #1e1e1e;
   overflow: hidden;
@@ -1741,9 +1741,20 @@ dialog.neo-lightbox[open] {
 }
 
 .neo-lightbox-body {
-  padding: 20px 24px 24px;
+  padding: 18px 24px 16px;
   display: flex;
   flex-direction: column;
+  gap: 8px;
+}
+
+.neo-lightbox-foot {
+  flex-shrink: 0;
+  padding: 14px 24px 20px;
+  background: var(--cream);
+  border-top: 2px solid rgba(30, 30, 30, 0.12);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 12px;
 }
 
