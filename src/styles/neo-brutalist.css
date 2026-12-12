@@ -1546,6 +1546,13 @@ a {
   background: var(--gold);
 }
 
+.office-card.is-black {
+  background: var(--carbon);
+  color: var(--paper);
+  border-color: var(--ink);
+  box-shadow: 0 7px 0 var(--gold);
+}
+
 /* ==========================================================================
    11. PITCH BANNER + STICKY-LEFT FAQ ACCORDIONS
    ========================================================================== */

@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import {
+  ArrowDown,
   ArrowLeft,
+  ArrowUp,
   Building2,
   CheckCircle2,
   Cloud,
@@ -76,15 +78,7 @@ const ADMIN_TOUR_STEPS = [
     selector: '[data-tour="admin-tab-inquiries"]',
     title: 'Project Brief Inbox',
     description:
-      'Every client quote submitted on the public website lands here automatically so your team can review briefs and update their status.',
-  },
-  {
-    id: 'admin-backup',
-    tab: 'backend',
-    selector: '[data-tour="admin-tab-backend"]',
-    title: 'System Status & Backups',
-    description:
-      'Check live sync status, download full JSON backups of your website data, or reset to official defaults whenever needed.',
+      'Every client quote and physical consultation submitted on the public website lands here automatically so your team can review briefs and update their status.',
   },
 ];
 
@@ -100,7 +94,6 @@ const TABS = [
   { id: 'admins', label: 'Admin Accounts', icon: ShieldCheck },
   { id: 'emails', label: 'Emails & Templates', icon: Mail },
   { id: 'modules', label: 'Planned Modules', icon: Sliders },
-  { id: 'backend', label: 'System & Backup', icon: Database },
 ];
 
 const PLANNED_MODULES = [
@@ -206,16 +199,21 @@ export default function AdminDashboard({ onExitAdmin }) {
     frameColor: '#F5C400',
   });
 
-  // New Office form
+  // New Office form + inline edit state
   const [newOffice, setNewOffice] = useState({
     city: '',
     tag: 'REGIONAL BRANCH',
     address: '',
     phone: '',
+    cardTheme: 'black',
   });
+  const [editingOfficeId, setEditingOfficeId] = useState(null);
+  const [editOfficeDraft, setEditOfficeDraft] = useState(null);
 
-  // New FAQ form
+  // New FAQ form + inline edit state
   const [newFaq, setNewFaq] = useState({ q: '', a: '' });
+  const [editingFaqIdx, setEditingFaqIdx] = useState(null);
+  const [editFaqDraft, setEditFaqDraft] = useState(null);
 
   const newInquiryCount = inquiries.filter((i) => i.status === 'New').length;
 
@@ -605,6 +603,7 @@ export default function AdminDashboard({ onExitAdmin }) {
         {
           id: `off-${Date.now()}`,
           featured: false,
+          cardTheme: newOffice.cardTheme || 'white',
           tag: newOffice.tag.trim() || 'REGIONAL OFFICE',
           city: newOffice.city.trim(),
           address: newOffice.address.trim(),
@@ -614,10 +613,55 @@ export default function AdminDashboard({ onExitAdmin }) {
         },
       ],
     }));
-    setNewOffice({ city: '', tag: 'REGIONAL BRANCH', address: '', phone: '' });
+    setNewOffice({ city: '', tag: 'REGIONAL BRANCH', address: '', phone: '', cardTheme: 'black' });
+  };
+
+  const handleStartEditOffice = (office) => {
+    setEditingOfficeId(office.id);
+    setEditOfficeDraft({
+      id: office.id,
+      featured: Boolean(office.featured),
+      city: office.city || '',
+      tag: office.tag || '',
+      address: office.address || '',
+      phonesText: (office.phones || []).join(', '),
+      cardTheme: office.cardTheme || 'white',
+    });
+  };
+
+  const handleSaveEditOffice = async (e) => {
+    e.preventDefault();
+    if (!editOfficeDraft || !editOfficeDraft.city.trim()) return;
+    const phonesArr = editOfficeDraft.phonesText
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    await persistContent((prev) => ({
+      ...prev,
+      offices: prev.offices.map((o) =>
+        o.id === editOfficeDraft.id
+          ? {
+              ...o,
+              city: editOfficeDraft.city.trim(),
+              tag: editOfficeDraft.tag.trim() || o.tag,
+              address: editOfficeDraft.address.trim() || o.address,
+              phones: phonesArr.length ? phonesArr : o.phones,
+              primaryTel: (phonesArr[0] || o.primaryTel || '').replace(/[^+\d]/g, ''),
+              mapsUrl: `https://maps.google.com/?q=${encodeURIComponent(editOfficeDraft.address.trim() || o.address)}`,
+              cardTheme: o.featured ? undefined : editOfficeDraft.cardTheme,
+            }
+          : o
+      ),
+    }));
+    setEditingOfficeId(null);
+    setEditOfficeDraft(null);
   };
 
   const handleDeleteOffice = async (id) => {
+    if (editingOfficeId === id) {
+      setEditingOfficeId(null);
+      setEditOfficeDraft(null);
+    }
     await persistContent((prev) => ({
       ...prev,
       offices: prev.offices.filter((o) => o.id !== id),
@@ -634,7 +678,42 @@ export default function AdminDashboard({ onExitAdmin }) {
     setNewFaq({ q: '', a: '' });
   };
 
+  const handleStartEditFaq = (idx, faq) => {
+    setEditingFaqIdx(idx);
+    setEditFaqDraft({ q: faq.q, a: faq.a });
+  };
+
+  const handleSaveEditFaq = async (e) => {
+    e.preventDefault();
+    if (editingFaqIdx === null || !editFaqDraft?.q.trim() || !editFaqDraft?.a.trim()) return;
+    await persistContent((prev) => ({
+      ...prev,
+      faqs: prev.faqs.map((f, i) =>
+        i === editingFaqIdx ? { q: editFaqDraft.q.trim(), a: editFaqDraft.a.trim() } : f
+      ),
+    }));
+    setEditingFaqIdx(null);
+    setEditFaqDraft(null);
+  };
+
+  const handleMoveFaq = async (idx, dir) => {
+    const target = idx + dir;
+    if (target < 0 || target >= content.faqs.length) return;
+    setEditingFaqIdx(null);
+    setEditFaqDraft(null);
+    await persistContent((prev) => {
+      const next = [...prev.faqs];
+      const [moved] = next.splice(idx, 1);
+      next.splice(target, 0, moved);
+      return { ...prev, faqs: next };
+    });
+  };
+
   const handleDeleteFaq = async (idx) => {
+    if (editingFaqIdx === idx) {
+      setEditingFaqIdx(null);
+      setEditFaqDraft(null);
+    }
     await persistContent((prev) => ({
       ...prev,
       faqs: prev.faqs.filter((_, i) => i !== idx),
@@ -796,8 +875,8 @@ export default function AdminDashboard({ onExitAdmin }) {
                   <button type="button" className="btn btn-sm" onClick={() => setActiveTab('inquiries')}>
                     Open Inquiries Inbox ({newInquiryCount})
                   </button>
-                  <button type="button" className="btn btn-sm" onClick={() => setActiveTab('backend')}>
-                    System &amp; Backup
+                  <button type="button" className="btn btn-sm" onClick={() => setActiveTab('gallery')}>
+                    Manage Past Projects Gallery
                   </button>
                 </div>
               </div>
@@ -1400,25 +1479,142 @@ export default function AdminDashboard({ onExitAdmin }) {
                   </div>
                 </div>
 
-                {content.offices.map((o) => (
-                  <div key={o.id} className="admin-row-item">
-                    <div>
-                      <span className="mono-tag" style={{ padding: '3px 8px', fontSize: 10 }}>
-                        {o.tag}
-                      </span>
-                      <div style={{ fontWeight: 800, fontSize: 16, marginTop: 6 }}>{o.city}</div>
-                      <div style={{ fontSize: 13.5, color: 'var(--muted)' }}>{o.address}</div>
-                      <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, marginTop: 4 }}>
-                        {o.phones.join(' • ')}
+                {content.offices.map((o) => {
+                  const isEditing = editingOfficeId === o.id && editOfficeDraft;
+                  if (isEditing) {
+                    return (
+                      <form
+                        key={o.id}
+                        onSubmit={handleSaveEditOffice}
+                        className="admin-row-item"
+                        style={{
+                          flexDirection: 'column',
+                          alignItems: 'stretch',
+                          gap: 12,
+                          background: '#FFF8DF',
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <strong style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5 }}>
+                            EDITING {o.featured ? 'HEAD OFFICE' : 'BRANCH OFFICE'}
+                          </strong>
+                          <button
+                            type="button"
+                            className="btn btn-sm"
+                            onClick={() => {
+                              setEditingOfficeId(null);
+                              setEditOfficeDraft(null);
+                            }}
+                          >
+                            <X size={14} /> Cancel
+                          </button>
+                        </div>
+
+                        <div className="admin-form-grid">
+                          <div className="neo-field">
+                            <label htmlFor={`eo-city-${o.id}`}>City / State</label>
+                            <input
+                              id={`eo-city-${o.id}`}
+                              className="neo-input"
+                              value={editOfficeDraft.city}
+                              onChange={(e) => setEditOfficeDraft({ ...editOfficeDraft, city: e.target.value })}
+                              required
+                            />
+                          </div>
+                          <div className="neo-field">
+                            <label htmlFor={`eo-tag-${o.id}`}>Hub Badge Tag</label>
+                            <input
+                              id={`eo-tag-${o.id}`}
+                              className="neo-input"
+                              value={editOfficeDraft.tag}
+                              onChange={(e) => setEditOfficeDraft({ ...editOfficeDraft, tag: e.target.value })}
+                            />
+                          </div>
+                          <div className="neo-field">
+                            <label htmlFor={`eo-phones-${o.id}`}>Phone Numbers (comma-separated)</label>
+                            <input
+                              id={`eo-phones-${o.id}`}
+                              className="neo-input"
+                              value={editOfficeDraft.phonesText}
+                              onChange={(e) => setEditOfficeDraft({ ...editOfficeDraft, phonesText: e.target.value })}
+                            />
+                          </div>
+                          {!o.featured && (
+                            <div className="neo-field">
+                              <label htmlFor={`eo-theme-${o.id}`}>Sub-Office Card Color</label>
+                              <select
+                                id={`eo-theme-${o.id}`}
+                                className="neo-select"
+                                value={editOfficeDraft.cardTheme}
+                                onChange={(e) => setEditOfficeDraft({ ...editOfficeDraft, cardTheme: e.target.value })}
+                              >
+                                <option value="white">White Card</option>
+                                <option value="black">Black Card</option>
+                              </select>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="neo-field">
+                          <label htmlFor={`eo-addr-${o.id}`}>Full Street Address</label>
+                          <input
+                            id={`eo-addr-${o.id}`}
+                            className="neo-input"
+                            value={editOfficeDraft.address}
+                            onChange={(e) => setEditOfficeDraft({ ...editOfficeDraft, address: e.target.value })}
+                            required
+                          />
+                        </div>
+
+                        <div>
+                          <button type="submit" className="btn btn-gold btn-sm">
+                            <Save size={14} /> Save Office Changes
+                          </button>
+                        </div>
+                      </form>
+                    );
+                  }
+
+                  return (
+                    <div key={o.id} className="admin-row-item" style={{ flexWrap: 'wrap', gap: 12 }}>
+                      <div style={{ flex: '1 1 260px' }}>
+                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                          <span className="mono-tag" style={{ padding: '3px 8px', fontSize: 10 }}>
+                            {o.tag}
+                          </span>
+                          {!o.featured && (
+                            <span
+                              className="mono-tag"
+                              style={{
+                                padding: '3px 8px',
+                                fontSize: 10,
+                                background: o.cardTheme === 'black' ? '#141417' : '#FFFFFF',
+                                color: o.cardTheme === 'black' ? '#F5C400' : '#1E1E1E',
+                              }}
+                            >
+                              CARD: {o.cardTheme === 'black' ? 'BLACK' : 'WHITE'}
+                            </span>
+                          )}
+                        </div>
+                        <div style={{ fontWeight: 800, fontSize: 16, marginTop: 6 }}>{o.city}</div>
+                        <div style={{ fontSize: 13.5, color: 'var(--muted)' }}>{o.address}</div>
+                        <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, marginTop: 4 }}>
+                          {o.phones.join(' • ')}
+                        </div>
+                      </div>
+                      <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
+                        <button type="button" className="btn btn-gold btn-sm" onClick={() => handleStartEditOffice(o)}>
+                          <Pencil size={13} /> Edit
+                        </button>
+                        {!o.featured && (
+                          <button type="button" className="btn btn-sm" onClick={() => handleDeleteOffice(o.id)} aria-label={`Delete ${o.city}`}>
+                            <Trash2 size={14} />
+                          </button>
+                        )}
                       </div>
                     </div>
-                    {!o.featured && (
-                      <button type="button" className="btn btn-sm" onClick={() => handleDeleteOffice(o.id)}>
-                        <Trash2 size={14} />
-                      </button>
-                    )}
-                  </div>
-                ))}
+                  );
+                })}
 
                 <form onSubmit={handleAddOffice} style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 8 }}>
                   <strong style={{ fontFamily: 'var(--font-mono)', fontSize: 12 }}>+ ADD NEW BRANCH OFFICE</strong>
@@ -1436,6 +1632,21 @@ export default function AdminDashboard({ onExitAdmin }) {
                       value={newOffice.phone}
                       onChange={(e) => setNewOffice({ ...newOffice, phone: e.target.value })}
                     />
+                    <input
+                      className="neo-input"
+                      placeholder="Hub Tag (e.g., SOUTH-WEST HUB)"
+                      value={newOffice.tag}
+                      onChange={(e) => setNewOffice({ ...newOffice, tag: e.target.value })}
+                    />
+                    <select
+                      className="neo-select"
+                      value={newOffice.cardTheme}
+                      onChange={(e) => setNewOffice({ ...newOffice, cardTheme: e.target.value })}
+                      aria-label="Sub-Office Card Color"
+                    >
+                      <option value="white">Card Color: White</option>
+                      <option value="black">Card Color: Black</option>
+                    </select>
                   </div>
                   <input
                     className="neo-input"
@@ -1484,17 +1695,115 @@ export default function AdminDashboard({ onExitAdmin }) {
               </form>
 
               <div className="admin-card">
-                {content.faqs.map((f, idx) => (
-                  <div key={idx} className="admin-row-item">
-                    <div>
-                      <div style={{ fontWeight: 800, fontSize: 15 }}>{f.q}</div>
-                      <div style={{ fontSize: 13.5, color: 'var(--muted)', marginTop: 4 }}>{f.a}</div>
+                <h3 style={{ fontFamily: 'var(--font-display)', margin: 0, fontSize: 20 }}>
+                  Published Technical FAQs ({content.faqs.length})
+                </h3>
+                <p style={{ margin: 0, fontSize: 13.5, color: 'var(--muted)' }}>
+                  Reorder questions with ↑ / ↓, click <strong>Edit</strong> to update wording, or
+                  remove any FAQ.
+                </p>
+
+                {content.faqs.map((f, idx) => {
+                  const isEditing = editingFaqIdx === idx && editFaqDraft;
+                  if (isEditing) {
+                    return (
+                      <form
+                        key={idx}
+                        onSubmit={handleSaveEditFaq}
+                        className="admin-row-item"
+                        style={{
+                          flexDirection: 'column',
+                          alignItems: 'stretch',
+                          gap: 10,
+                          background: '#FFF8DF',
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <strong style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5 }}>
+                            EDITING FAQ #{idx + 1}
+                          </strong>
+                          <button
+                            type="button"
+                            className="btn btn-sm"
+                            onClick={() => {
+                              setEditingFaqIdx(null);
+                              setEditFaqDraft(null);
+                            }}
+                          >
+                            <X size={14} /> Cancel
+                          </button>
+                        </div>
+                        <input
+                          className="neo-input"
+                          value={editFaqDraft.q}
+                          onChange={(e) => setEditFaqDraft({ ...editFaqDraft, q: e.target.value })}
+                          required
+                        />
+                        <textarea
+                          rows={3}
+                          className="neo-textarea"
+                          value={editFaqDraft.a}
+                          onChange={(e) => setEditFaqDraft({ ...editFaqDraft, a: e.target.value })}
+                          required
+                        />
+                        <div>
+                          <button type="submit" className="btn btn-gold btn-sm">
+                            <Save size={14} /> Save FAQ
+                          </button>
+                        </div>
+                      </form>
+                    );
+                  }
+
+                  return (
+                    <div key={idx} className="admin-row-item" style={{ flexWrap: 'wrap', gap: 12 }}>
+                      <div style={{ flex: '1 1 280px' }}>
+                        <span className="mono-tag is-paper" style={{ padding: '2px 8px', fontSize: 10, marginBottom: 6 }}>
+                          FAQ #{idx + 1}
+                        </span>
+                        <div style={{ fontWeight: 800, fontSize: 15, marginTop: 4 }}>{f.q}</div>
+                        <div style={{ fontSize: 13.5, color: 'var(--muted)', marginTop: 4 }}>{f.a}</div>
+                      </div>
+                      <div style={{ display: 'flex', gap: 6, flexShrink: 0, alignItems: 'center' }}>
+                        <button
+                          type="button"
+                          className="btn btn-sm"
+                          disabled={idx === 0}
+                          onClick={() => handleMoveFaq(idx, -1)}
+                          title="Move Up"
+                          aria-label={`Move FAQ ${idx + 1} up`}
+                        >
+                          <ArrowUp size={13} />
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-sm"
+                          disabled={idx === content.faqs.length - 1}
+                          onClick={() => handleMoveFaq(idx, 1)}
+                          title="Move Down"
+                          aria-label={`Move FAQ ${idx + 1} down`}
+                        >
+                          <ArrowDown size={13} />
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-gold btn-sm"
+                          onClick={() => handleStartEditFaq(idx, f)}
+                        >
+                          <Pencil size={13} /> Edit
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-sm"
+                          onClick={() => handleDeleteFaq(idx)}
+                          aria-label={`Delete FAQ ${idx + 1}`}
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
                     </div>
-                    <button type="button" className="btn btn-sm" onClick={() => handleDeleteFaq(idx)}>
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </>
           )}
@@ -1604,75 +1913,6 @@ export default function AdminDashboard({ onExitAdmin }) {
                 );
               })}
             </div>
-          )}
-
-          {/* ---------------- 9. SYSTEM & BACKUP ---------------- */}
-          {activeTab === 'backend' && (
-            <>
-              <div className="admin-form-grid">
-                <div className="admin-card">
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <span className="mono-tag">
-                      <Cloud size={13} /> LIVE CONTENT SYNC
-                    </span>
-                    <span
-                      style={{
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: 11,
-                        fontWeight: 700,
-                        color: backendStatus.cloudConnected ? '#059669' : '#B45309',
-                      }}
-                    >
-                      {backendStatus.cloudConnected ? '● CONNECTED' : '○ STANDBY'}
-                    </span>
-                  </div>
-                  <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
-                    All edits to hero text, competences, projects, offices, and FAQs publish
-                    automatically to the live Rojel Nigeria Limited website.
-                  </p>
-                </div>
-
-                <div className="admin-card">
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <span className="mono-tag is-dark">
-                      <Database size={13} /> ADMIN AUTH &amp; INBOX STORAGE
-                    </span>
-                    <span
-                      style={{
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: 11,
-                        fontWeight: 700,
-                        color: backendStatus.cloudConnected ? '#059669' : '#B45309',
-                      }}
-                    >
-                      {backendStatus.cloudConnected ? '● ACTIVE' : '○ LOCAL PREVIEW'}
-                    </span>
-                  </div>
-                  <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
-                    Protected administrator sign-in and encrypted cloud persistence for incoming
-                    client project briefs and site content backups.
-                  </p>
-                </div>
-              </div>
-
-              <div className="admin-card is-dark">
-                <h3 style={{ fontFamily: 'var(--font-display)', margin: 0, fontSize: 20, color: '#F5C400' }}>
-                  Site Data Backup &amp; Recovery
-                </h3>
-                <p style={{ margin: 0, fontSize: 14, color: '#D4D4D8' }}>
-                  Download a complete JSON snapshot of your current website content and tender
-                  inquiries, or restore the site to the official Rojel Nigeria Limited baseline.
-                </p>
-                <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-                  <button type="button" className="btn btn-gold btn-sm" onClick={handleExportJson}>
-                    <Download size={14} /> Export Site Backup (JSON)
-                  </button>
-                  <button type="button" className="btn btn-sm" onClick={resetToDefaults}>
-                    <RotateCcw size={14} /> Reset to Official Defaults
-                  </button>
-                </div>
-              </div>
-            </>
           )}
         </main>
       </div>

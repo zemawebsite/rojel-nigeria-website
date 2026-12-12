@@ -344,6 +344,7 @@ export const REGIONAL_OFFICES = [
   {
     id: 'ph',
     featured: false,
+    cardTheme: 'black',
     tag: 'SOUTH-SOUTH HUB',
     city: 'Port Harcourt',
     address: '234 Port Harcourt-Aba Express Way, Port Harcourt, Rivers State, Nigeria.',
@@ -354,6 +355,7 @@ export const REGIONAL_OFFICES = [
   {
     id: 'abuja',
     featured: false,
+    cardTheme: 'white',
     tag: 'FEDERAL CAPITAL HUB',
     city: 'Abuja, FCT',
     address: '28 Kitwe Street, Wuse Zone 4, Abuja, FCT, Nigeria.',
