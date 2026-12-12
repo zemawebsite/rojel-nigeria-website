@@ -10,7 +10,7 @@ import ImpactMetricsBand from './components/ImpactMetricsBand';
 import PinnedProjectReel from './components/PinnedProjectReel';
 import CompetencesSection from './components/CompetencesSection';
 import LeadershipAndRoadmap from './components/LeadershipAndRoadmap';
-import ProjectBriefBuilder from './components/ProjectBriefBuilder';
+import NewsletterSection from './components/NewsletterSection';
 import RegionalOffices from './components/RegionalOffices';
 import FaqAndPitch from './components/FaqAndPitch';
 import FooterBookend from './components/FooterBookend';
@@ -61,9 +61,9 @@ const PUBLIC_TOUR_STEPS = [
   {
     id: 'brief',
     selector: '#brief',
-    title: 'Start a Project Brief',
+    title: 'Join Our Engineering Newsletter',
     description:
-      'Ready to mobilize? Fill out your scope and terrain here—your brief is delivered straight to the Rojel engineering team.',
+      'Subscribe here to receive official Rojel Nigeria Limited project completions, engineering dispatches, and corporate updates straight to your inbox.',
   },
 ];
 
@@ -135,41 +135,30 @@ function LandingPage({ onOpenAdmin, onOpenGallery, onOpenConsultation }) {
 
   const handleSelectDiscipline = useCallback(
     (discipline, terrain) => {
-      setBriefState((prev) => ({
-        ...prev,
-        discipline: discipline || prev.discipline,
-        terrain: terrain || prev.terrain,
-      }));
-      scrollToSection('#brief');
+      const reason = [discipline, terrain ? `(${terrain})` : ''].filter(Boolean).join(' ');
+      onOpenConsultation?.(reason ? `Consultation regarding: ${reason}` : '');
     },
-    [scrollToSection]
+    [onOpenConsultation]
   );
 
   return (
     <>
       <Navbar onNavigate={scrollToSection} onOpenConsultation={onOpenConsultation} />
       <main>
-        <HeroSection onNavigate={scrollToSection} />
+        <HeroSection onNavigate={scrollToSection} onOpenConsultation={onOpenConsultation} />
         <MarqueeRibbon items={content.marqueeDark} variant="dark" />
         <FlagshipTiltCards onSelectDiscipline={handleSelectDiscipline} />
         <ImpactMetricsBand />
         <PinnedProjectReel
           onOpenGallery={onOpenGallery}
           onScopeProject={(title, terrain) =>
-            handleSelectDiscipline(
-              content.competences[content.competences.length - 1]?.text || 'EPC Contract Services',
-              terrain.includes('Swamp')
-                ? 'Swamp / Delta'
-                : terrain.includes('Offshore')
-                  ? 'Offshore / Marine'
-                  : 'Onshore'
-            )
+            handleSelectDiscipline(title || 'EPC Contract Services', terrain)
           }
         />
         <CompetencesSection onSelectCompetence={(comp) => handleSelectDiscipline(comp)} />
         <MarqueeRibbon items={content.marqueeGold} variant="gold" />
         <LeadershipAndRoadmap />
-        <ProjectBriefBuilder briefState={briefState} setBriefState={setBriefState} />
+        <NewsletterSection onOpenConsultation={onOpenConsultation} />
         <RegionalOffices />
         <FaqAndPitch onNavigate={scrollToSection} />
       </main>

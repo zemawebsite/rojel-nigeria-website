@@ -15,7 +15,7 @@ const MOBILE_ENGINEERING_BADGES = [
   { id: 'b5', text: 'ONSHORE • SWAMP', bg: '#FFFFFF', fg: '#1E1E1E', rot: -1.2 },
 ];
 
-export default function HeroSection({ onNavigate }) {
+export default function HeroSection({ onNavigate, onOpenConsultation }) {
   const { content } = useSiteContent();
   const { company } = content;
   const heroRef = useRef(null);
@@ -195,16 +195,13 @@ export default function HeroSection({ onNavigate }) {
           </div>
 
           <div className="hero-ctas">
-            <a
-              href="#brief"
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate?.('#brief');
-              }}
+            <button
+              type="button"
+              onClick={() => onOpenConsultation?.()}
               className="btn btn-gold"
             >
-              Start a Project Brief <ArrowRight size={16} strokeWidth={2.8} />
-            </a>
+              Book Consultation <ArrowRight size={16} strokeWidth={2.8} />
+            </button>
             <a
               href="#competences"
               onClick={(e) => {

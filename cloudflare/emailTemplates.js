@@ -247,3 +247,138 @@ export function buildQuoteTeamAlertEmail({
   });
   return { subject, html };
 }
+
+export function buildConsultationClientEmail({
+  name = 'Valued Client',
+  email = '',
+  phone = '',
+  office = 'Enugu Head Office (KM 8 Enugu–Abakaliki Exp.)',
+  date = '',
+  time = '',
+  reason = '',
+}) {
+  const subject = 'Consultation Request Received — Rojel Nigeria Limited';
+  const html = wrapRojelLayout({
+    preheader: 'We have received your physical consultation request and our team is reviewing it.',
+    badge: 'CONSULTATION LOGGED',
+    headline: 'Your Consultation Request Has Been Received',
+    bodyHtml: `
+      <p style="margin:0 0 16px 0;font-size:15px;line-height:1.6;color:#3F3F46;">
+        Dear <strong>${escapeHtml(name)}</strong>, thank you for booking a consultation with <strong>Rojel Nigeria Limited</strong>. Our admin and engineering desk has received your details and is actively reviewing your request.
+      </p>
+
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FFFBEF;border:2.5px solid #1E1E1E;border-radius:12px;margin:18px 0;">
+        <tr>
+          <td style="padding:16px 18px;font-size:14px;line-height:1.8;color:#1E1E1E;">
+            <strong>Full Name:</strong> ${escapeHtml(name)}<br />
+            ${email ? `<strong>Email:</strong> ${escapeHtml(email)}<br />` : ''}
+            ${phone ? `<strong>Phone Number:</strong> ${escapeHtml(phone)}<br />` : ''}
+            <strong>Selected Office:</strong> ${escapeHtml(office)}<br />
+            ${date ? `<strong>Preferred Date:</strong> ${escapeHtml(date)}<br />` : ''}
+            ${time ? `<strong>Preferred Time:</strong> ${escapeHtml(time)}<br />` : ''}
+            ${reason ? `<strong>Reason for Consultation:</strong> ${escapeHtml(reason)}` : ''}
+          </td>
+        </tr>
+      </table>
+
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#141417;border:2.5px solid #1E1E1E;border-radius:12px;margin:16px 0;">
+        <tr>
+          <td style="padding:14px 16px;font-size:13.5px;line-height:1.6;color:#F4F4F5;">
+            <strong style="color:#F5C400;">What Happens Next:</strong> Our administrator has seen your request and is working on it. You will receive all confirmation details and further updates directly in this email inbox.
+          </td>
+        </tr>
+      </table>
+    `,
+    footerNote: 'Thank you for choosing Rojel Nigeria Limited — Major Construction Works & Engineering.',
+  });
+  return { subject, html };
+}
+
+export function buildConsultationStatusEmail({
+  name = 'Valued Client',
+  status = 'Reviewing',
+  discipline = 'Physical Consultation',
+  notes = '',
+}) {
+  const subject = `Update on Your Rojel Nigeria Request — Status: ${status}`;
+  const html = wrapRojelLayout({
+    preheader: `Your Rojel Nigeria Limited request status has been updated to: ${status}.`,
+    badge: String(status).toUpperCase(),
+    headline: `Your Request Status: ${status}`,
+    bodyHtml: `
+      <p style="margin:0 0 16px 0;font-size:15px;line-height:1.6;color:#3F3F46;">
+        Hello <strong>${escapeHtml(name)}</strong>, this is an update from the <strong>Rojel Nigeria Limited</strong> engineering desk regarding your request (<strong>${escapeHtml(discipline)}</strong>).
+      </p>
+
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FFFBEF;border:2.5px solid #1E1E1E;border-radius:12px;margin:18px 0;">
+        <tr>
+          <td style="padding:16px 18px;font-size:14px;line-height:1.75;color:#1E1E1E;">
+            <strong>Current Status:</strong> <span style="background:#F5C400;padding:2px 8px;border-radius:6px;font-weight:800;">${escapeHtml(status)}</span>
+            ${notes ? `<br /><br /><strong>Reference Details:</strong><br />${escapeHtml(notes).replace(/\n/g, '<br />')}` : ''}
+          </td>
+        </tr>
+      </table>
+
+      <p style="margin:0;font-size:14px;line-height:1.6;color:#52525B;">
+        We will continue to keep you updated via email. For urgent inquiries, call us on <strong>+234 (0) 803 309 7772</strong>.
+      </p>
+    `,
+    footerNote: 'Automated status notification from Rojel Nigeria Limited.',
+  });
+  return { subject, html };
+}
+
+export function buildNewsletterWelcomeEmail({ name = 'Subscriber' }) {
+  const subject = 'Welcome to Rojel Nigeria Limited Updates & Newsletter';
+  const html = wrapRojelLayout({
+    preheader: 'You are now subscribed to Rojel Nigeria Limited project updates and engineering dispatches.',
+    badge: 'NEWSLETTER',
+    headline: 'You’re Subscribed to Rojel Updates',
+    bodyHtml: `
+      <p style="margin:0 0 16px 0;font-size:15px;line-height:1.6;color:#3F3F46;">
+        Hello <strong>${escapeHtml(name)}</strong>, thank you for subscribing to the official <strong>Rojel Nigeria Limited</strong> newsletter.
+      </p>
+      <p style="margin:0;font-size:14.5px;line-height:1.6;color:#52525B;">
+        You will receive updates on major construction completions, new engineering capabilities, tender milestones, and company announcements across Enugu, Port Harcourt, and Abuja.
+      </p>
+    `,
+    footerNote: 'You received this because you subscribed on the Rojel Nigeria Limited website.',
+  });
+  return { subject, html };
+}
+
+export function buildNewsletterBroadcastEmail({
+  badge = 'NEWSLETTER',
+  headline = 'Rojel Nigeria Limited Update',
+  message = '',
+  ctaLabel = 'Visit Rojel Website',
+  ctaUrl = 'https://zemawebsite.github.io/rojel-nigeria-website/',
+}) {
+  const subject = headline;
+  const formattedBody = escapeHtml(message).replace(/\n/g, '<br />');
+  const html = wrapRojelLayout({
+    preheader: headline,
+    badge,
+    headline,
+    bodyHtml: `
+      <div style="margin:0 0 22px 0;font-size:15px;line-height:1.7;color:#27272A;">
+        ${formattedBody}
+      </div>
+      ${
+        ctaLabel && ctaUrl
+          ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td style="background-color:#F5C400;border:3px solid #1E1E1E;border-radius:999px;box-shadow:0 4px 0 #1E1E1E;">
+                  <a href="${escapeHtml(ctaUrl)}" style="display:inline-block;padding:12px 24px;font-size:14px;font-weight:800;color:#1E1E1E;text-decoration:none;letter-spacing:0.04em;text-transform:uppercase;">
+                    ${escapeHtml(ctaLabel)} &rarr;
+                  </a>
+                </td>
+              </tr>
+            </table>`
+          : ''
+      }
+    `,
+    footerNote: 'Rojel Nigeria Limited Official Dispatch.',
+  });
+  return { subject, html };
+}

@@ -79,3 +79,14 @@ CREATE TABLE IF NOT EXISTS email_logs (
 
 CREATE INDEX IF NOT EXISTS idx_email_logs_created
   ON email_logs (created_at DESC);
+
+CREATE TABLE IF NOT EXISTS newsletter_subscribers (
+  id TEXT PRIMARY KEY,
+  email TEXT UNIQUE NOT NULL,
+  name TEXT DEFAULT '',
+  active INTEGER NOT NULL DEFAULT 1,
+  subscribed_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_newsletter_active_date
+  ON newsletter_subscribers (active, subscribed_at DESC);

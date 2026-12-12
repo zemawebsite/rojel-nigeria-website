@@ -469,6 +469,58 @@ export async function sendTestEmailApi({ to, template }, token) {
   return data;
 }
 
+/* ---------------- NEWSLETTER SUBSCRIBERS & BROADCASTS ---------------- */
+export async function subscribeNewsletterApi({ email, name }) {
+  if (!CLOUDFLARE_API_URL) {
+    return { ok: true, email, name };
+  }
+  const res = await fetch(`${CLOUDFLARE_API_URL}/api/newsletter/subscribe`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, name }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Could not subscribe right now.');
+  return data;
+}
+
+export async function fetchNewsletterSubscribersApi(token) {
+  if (!CLOUDFLARE_API_URL || !token) return [];
+  const res = await fetch(`${CLOUDFLARE_API_URL}/api/newsletter/subscribers`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Could not load subscribers.');
+  return data.subscribers || [];
+}
+
+export async function deleteNewsletterSubscriberApi(id, token) {
+  const res = await fetch(
+    `${CLOUDFLARE_API_URL}/api/newsletter/subscribers/${encodeURIComponent(id)}`,
+    {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    }
+  );
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Could not remove subscriber.');
+  return data;
+}
+
+export async function sendNewsletterBroadcastApi(payload, token) {
+  const res = await fetch(`${CLOUDFLARE_API_URL}/api/newsletter/broadcast`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Could not send newsletter broadcast.');
+  return data;
+}
+
 /* ---------------- UPLOAD PROJECT IMAGE TO CLOUD STORAGE ---------------- */
 export async function uploadProjectImage(file) {
   if (!file) throw new Error('No file selected');
