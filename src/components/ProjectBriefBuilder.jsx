@@ -268,12 +268,9 @@ export default function ProjectBriefBuilder({ briefState, setBriefState }) {
 
           {/* Live Tilted +2deg Neo-Brutalist Project Brief Preview Card */}
           <div className="brief-preview-stage">
-            <aside className="brief-preview-card" aria-label="Live project brief preview">
+            <aside className="brief-preview-card" aria-label="Project brief preview">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
                 <RojelLogo dark compact />
-                <span className="mono-tag" style={{ borderColor: '#FFFFFF' }}>
-                  LIVE BRIEF
-                </span>
               </div>
 
               <div
