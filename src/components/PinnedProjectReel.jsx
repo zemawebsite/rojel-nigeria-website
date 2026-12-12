@@ -13,7 +13,7 @@ const CHAPTER_HEADERS = [
   { type: 'chapter', tag: 'CHAPTER 03', title: 'Facilities & Fleet', subtitle: 'Industrial stores & heavy equipment' },
 ];
 
-export default function PinnedProjectReel({ onScopeProject }) {
+export default function PinnedProjectReel({ onScopeProject, onOpenGallery }) {
   const { content } = useSiteContent();
   const wrapRef = useRef(null);
   const trackRef = useRef(null);
@@ -185,6 +185,45 @@ export default function PinnedProjectReel({ onScopeProject }) {
               </article>
             )
           )}
+
+          {/* End-of-Reel CTA Card: Click to See More Past Projects */}
+          <article
+            className="reel-more-card"
+            onClick={() => onOpenGallery?.()}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onOpenGallery?.();
+              }
+            }}
+          >
+            <span className="mono-tag is-dark">
+              FULL ARCHIVE • {(content.gallery || []).length} PHOTOS
+            </span>
+            <div>
+              <h3
+                style={{
+                  fontFamily: 'var(--font-display)',
+                  fontSize: 30,
+                  fontWeight: 800,
+                  lineHeight: 1.08,
+                  margin: '0 0 12px',
+                  color: '#1E1E1E',
+                }}
+              >
+                Explore All Past Projects
+              </h3>
+              <p style={{ margin: 0, fontSize: 14.5, color: '#1E1E1E', lineHeight: 1.5 }}>
+                View every completed road, institutional complex, heavy equipment yard, and field
+                execution photo in our full gallery.
+              </p>
+            </div>
+            <span className="btn btn-dark" style={{ alignSelf: 'flex-start' }}>
+              Click to See More Past Projects <ArrowRight size={15} strokeWidth={2.8} />
+            </span>
+          </article>
         </div>
       </div>
 

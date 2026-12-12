@@ -15,6 +15,8 @@ import RegionalOffices from './components/RegionalOffices';
 import FaqAndPitch from './components/FaqAndPitch';
 import FooterBookend from './components/FooterBookend';
 import AdminDashboard from './components/AdminDashboard';
+import ProjectsGalleryPage from './components/ProjectsGalleryPage';
+import ConsultationModal from './components/ConsultationModal';
 import SiteTour from './components/SiteTour';
 import { useSiteContent } from './context/SiteContentContext';
 
@@ -65,7 +67,7 @@ const PUBLIC_TOUR_STEPS = [
   },
 ];
 
-function LandingPage({ onOpenAdmin }) {
+function LandingPage({ onOpenAdmin, onOpenGallery, onOpenConsultation }) {
   const { content } = useSiteContent();
   const lenisRef = useRef(null);
   const [briefState, setBriefState] = useState({
@@ -145,13 +147,14 @@ function LandingPage({ onOpenAdmin }) {
 
   return (
     <>
-      <Navbar onNavigate={scrollToSection} />
+      <Navbar onNavigate={scrollToSection} onOpenConsultation={onOpenConsultation} />
       <main>
         <HeroSection onNavigate={scrollToSection} />
         <MarqueeRibbon items={content.marqueeDark} variant="dark" />
         <FlagshipTiltCards onSelectDiscipline={handleSelectDiscipline} />
         <ImpactMetricsBand />
         <PinnedProjectReel
+          onOpenGallery={onOpenGallery}
           onScopeProject={(title, terrain) =>
             handleSelectDiscipline(
               content.competences[content.competences.length - 1]?.text || 'EPC Contract Services',
@@ -184,23 +187,36 @@ function LandingPage({ onOpenAdmin }) {
 
 const BASE_PREFIX = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
 
-function isAdminLocation() {
+function resolveRoute() {
   const path = window.location.pathname;
   const hash = window.location.hash;
-  return (
+  if (
     path === '/admin' ||
     path.endsWith('/admin') ||
     path.endsWith('/admin/') ||
     hash.startsWith('#/admin')
-  );
+  ) {
+    return 'admin';
+  }
+  if (
+    path === '/projects' ||
+    path.endsWith('/projects') ||
+    path.endsWith('/projects/') ||
+    hash.startsWith('#/projects')
+  ) {
+    return 'projects';
+  }
+  return 'home';
 }
 
 export default function App() {
-  const [route, setRoute] = useState(() => (isAdminLocation() ? 'admin' : 'home'));
+  const [route, setRoute] = useState(resolveRoute);
+  const [consultOpen, setConsultOpen] = useState(false);
+  const [consultReason, setConsultReason] = useState('');
 
   useEffect(() => {
     const onPop = () => {
-      setRoute(isAdminLocation() ? 'admin' : 'home');
+      setRoute(resolveRoute());
     };
     window.addEventListener('popstate', onPop);
     window.addEventListener('hashchange', onPop);
@@ -212,7 +228,11 @@ export default function App() {
 
   const goTo = (target) => {
     const nextPath =
-      target === 'admin' ? `${BASE_PREFIX}/admin` : `${BASE_PREFIX}/`;
+      target === 'admin'
+        ? `${BASE_PREFIX}/admin`
+        : target === 'projects'
+          ? `${BASE_PREFIX}/projects`
+          : `${BASE_PREFIX}/`;
     if (window.location.pathname !== nextPath) {
       window.history.pushState({}, '', nextPath);
     }
@@ -220,9 +240,34 @@ export default function App() {
     window.scrollTo(0, 0);
   };
 
+  const openConsultation = useCallback((reason = '') => {
+    setConsultReason(typeof reason === 'string' ? reason : '');
+    setConsultOpen(true);
+  }, []);
+
   if (route === 'admin') {
     return <AdminDashboard onExitAdmin={() => goTo('home')} />;
   }
 
-  return <LandingPage onOpenAdmin={() => goTo('admin')} />;
+  return (
+    <>
+      {route === 'projects' ? (
+        <ProjectsGalleryPage
+          onBackHome={() => goTo('home')}
+          onOpenConsultation={openConsultation}
+        />
+      ) : (
+        <LandingPage
+          onOpenAdmin={() => goTo('admin')}
+          onOpenGallery={() => goTo('projects')}
+          onOpenConsultation={openConsultation}
+        />
+      )}
+      <ConsultationModal
+        isOpen={consultOpen}
+        initialReason={consultReason}
+        onClose={() => setConsultOpen(false)}
+      />
+    </>
+  );
 }

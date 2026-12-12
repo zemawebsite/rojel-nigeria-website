@@ -13,7 +13,7 @@ const NAV_ITEMS = [
   { label: 'FAQ', href: '#faq' },
 ];
 
-export default function Navbar({ onNavigate }) {
+export default function Navbar({ onNavigate, onOpenConsultation }) {
   const [hidden, setHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -59,13 +59,13 @@ export default function Navbar({ onNavigate }) {
             ))}
           </div>
 
-          <a
-            href="#brief"
-            onClick={(e) => handleLink(e, '#brief')}
+          <button
+            type="button"
+            onClick={() => onOpenConsultation?.()}
             className="btn btn-gold btn-sm nav-desktop-cta"
           >
-            Request Quote <ArrowRight size={15} strokeWidth={2.8} />
-          </a>
+            Book Consultation <ArrowRight size={15} strokeWidth={2.8} />
+          </button>
 
           <button
             type="button"
@@ -95,13 +95,16 @@ export default function Navbar({ onNavigate }) {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <a
-            href="#brief"
+          <button
+            type="button"
             className="btn btn-dark"
-            onClick={(e) => handleLink(e, '#brief')}
+            onClick={() => {
+              setMenuOpen(false);
+              onOpenConsultation?.();
+            }}
           >
-            Start a Project Brief <ArrowRight size={16} />
-          </a>
+            Book Consultation <ArrowRight size={16} />
+          </button>
           <a href={`tel:${COMPANY.primaryPhone}`} className="btn">
             <Phone size={15} /> Call {COMPANY.primaryPhone}
           </a>

@@ -9,8 +9,9 @@ import {
   REGIONAL_OFFICES,
   SERVICE_PILLARS,
 } from '../data/rojelData';
+import { PAST_PROJECTS_GALLERY } from '../data/galleryData';
 
-const STORAGE_KEY_CONTENT = 'rojel_cms_site_content_v3';
+const STORAGE_KEY_CONTENT = 'rojel_cms_site_content_v4';
 const STORAGE_KEY_INQUIRIES = 'rojel_cms_inquiries_v1';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL?.trim() || '';
@@ -72,6 +73,7 @@ export function getDefaultSiteContent() {
         'Scroll through Rojel Nigeria Limited’s completed roads, institutional buildings, and heavy equipment facilities. Click any card to view the full uncropped photo & specs.',
     },
     projects: REEL_PROJECTS.filter((p) => p.type === 'card'),
+    gallery: PAST_PROJECTS_GALLERY,
     roadmap: EPC_ROADMAP,
     offices: REGIONAL_OFFICES,
     faqs: FAQS,

@@ -11,6 +11,7 @@ import {
   EyeOff,
   FolderKanban,
   HelpCircle,
+  Images,
   Inbox,
   KeyRound,
   LayoutDashboard,
@@ -34,6 +35,7 @@ import { uploadProjectImage } from '../lib/dataService';
 import { RojelLogo } from './RojelArtwork';
 import SiteTour from './SiteTour';
 import { AdminAccountsTab, EmailTemplatesTab } from './AdminAccountsAndEmails';
+import AdminGalleryTab from './AdminGalleryTab';
 
 const ADMIN_TOUR_STEPS = [
   {
@@ -91,6 +93,7 @@ const TABS = [
   { id: 'company', label: 'Company & Hero', icon: Building2 },
   { id: 'competences', label: '17 Competences', icon: ListChecks },
   { id: 'projects', label: 'Projects Showcase', icon: FolderKanban },
+  { id: 'gallery', label: 'Past Projects Gallery', icon: Images },
   { id: 'people', label: 'Leadership & Offices', icon: Users },
   { id: 'faqs', label: 'Technical FAQs', icon: HelpCircle },
   { id: 'inquiries', label: 'Project Brief Inbox', icon: Inbox },
@@ -692,7 +695,9 @@ export default function AdminDashboard({ onExitAdmin }) {
                   ? content.competences.length
                   : t.id === 'projects'
                     ? content.projects.length
-                    : null;
+                    : t.id === 'gallery'
+                      ? (content.gallery || []).length
+                      : null;
             return (
               <button
                 key={t.id}
@@ -1323,6 +1328,14 @@ export default function AdminDashboard({ onExitAdmin }) {
                 })}
               </div>
             </>
+          )}
+
+          {/* ---------------- 4B. PAST PROJECTS GALLERY ---------------- */}
+          {activeTab === 'gallery' && (
+            <AdminGalleryTab
+              gallery={content.gallery || []}
+              onPersistContent={persistContent}
+            />
           )}
 
           {/* ---------------- 5. LEADERSHIP & OFFICES ---------------- */}
