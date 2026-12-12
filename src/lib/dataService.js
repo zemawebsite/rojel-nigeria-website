@@ -521,6 +521,32 @@ export async function sendNewsletterBroadcastApi(payload, token) {
   return data;
 }
 
+/* ---------------- ADMIN WEB PUSH NOTIFICATIONS ---------------- */
+export async function savePushSubscriptionApi(subscription, token) {
+  if (!CLOUDFLARE_API_URL || !token || !subscription?.endpoint) return { ok: false };
+  const res = await fetch(`${CLOUDFLARE_API_URL}/api/push/subscribe`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ subscription }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Could not save push subscription.');
+  return data;
+}
+
+export async function sendTestPushApi(token) {
+  const res = await fetch(`${CLOUDFLARE_API_URL}/api/push/test`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Could not send test push.');
+  return data;
+}
+
 /* ---------------- UPLOAD PROJECT IMAGE TO CLOUD STORAGE ---------------- */
 export async function uploadProjectImage(file) {
   if (!file) throw new Error('No file selected');

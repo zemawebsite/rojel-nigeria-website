@@ -40,6 +40,7 @@ import SiteTour from './SiteTour';
 import { AdminAccountsTab, EmailTemplatesTab } from './AdminAccountsAndEmails';
 import AdminGalleryTab from './AdminGalleryTab';
 import AdminNewsletterTab from './AdminNewsletterTab';
+import AdminPwaControls from './AdminPwaControls';
 
 const ADMIN_TOUR_STEPS = [
   {
@@ -836,6 +837,8 @@ export default function AdminDashboard({ onExitAdmin }) {
           {/* ---------------- 1. OVERVIEW ---------------- */}
           {activeTab === 'overview' && (
             <>
+              <AdminPwaControls accessToken={adminUser.accessToken} />
+
               <div className="admin-kpi-grid">
                 <div className="stat-tile">
                   <div className="stat-bar" />
