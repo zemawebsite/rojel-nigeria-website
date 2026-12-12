@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   Building2,
@@ -10,14 +10,17 @@ import {
   FolderKanban,
   HelpCircle,
   Inbox,
+  KeyRound,
   LayoutDashboard,
   ListChecks,
   Lock,
   LogOut,
+  Mail,
   Pencil,
   Plus,
   RotateCcw,
   Save,
+  ShieldCheck,
   Sliders,
   Trash2,
   Upload,
@@ -28,6 +31,7 @@ import { useSiteContent } from '../context/SiteContentContext';
 import { uploadProjectImage } from '../lib/dataService';
 import { RojelLogo } from './RojelArtwork';
 import SiteTour from './SiteTour';
+import { AdminAccountsTab, EmailTemplatesTab } from './AdminAccountsAndEmails';
 
 const ADMIN_TOUR_STEPS = [
   {
@@ -88,6 +92,8 @@ const TABS = [
   { id: 'people', label: 'Leadership & Offices', icon: Users },
   { id: 'faqs', label: 'Technical FAQs', icon: HelpCircle },
   { id: 'inquiries', label: 'Project Brief Inbox', icon: Inbox },
+  { id: 'admins', label: 'Admin Accounts', icon: ShieldCheck },
+  { id: 'emails', label: 'Emails & Templates', icon: Mail },
   { id: 'modules', label: 'Planned Modules', icon: Sliders },
   { id: 'backend', label: 'System & Backup', icon: Database },
 ];
@@ -135,6 +141,8 @@ export default function AdminDashboard({ onExitAdmin }) {
     persistContent,
     setInquiryStatus,
     loginAdmin,
+    verifyOtp,
+    resendOtp,
     logoutAdmin,
     resetToDefaults,
   } = useSiteContent();
@@ -143,6 +151,21 @@ export default function AdminDashboard({ onExitAdmin }) {
   const [loginEmail, setLoginEmail] = useState('admin@rojelnigeria.com');
   const [loginPassword, setLoginPassword] = useState('');
   const [loginError, setLoginError] = useState('');
+  const [loginBusy, setLoginBusy] = useState(false);
+
+  // 2-step 6-digit OTP state (for all non-bypass admins)
+  const [otpPendingEmail, setOtpPendingEmail] = useState('');
+  const [otpCode, setOtpCode] = useState('');
+  const [otpNotice, setOtpNotice] = useState('');
+  const [otpSecondsLeft, setOtpSecondsLeft] = useState(0);
+
+  useEffect(() => {
+    if (!otpPendingEmail || otpSecondsLeft <= 0) return;
+    const t = setInterval(() => {
+      setOtpSecondsLeft((s) => (s > 0 ? s - 1 : 0));
+    }, 1000);
+    return () => clearInterval(t);
+  }, [otpPendingEmail, otpSecondsLeft]);
 
   // Local draft forms for Company & Hero
   const [companyDraft, setCompanyDraft] = useState(content.company);
@@ -193,14 +216,157 @@ export default function AdminDashboard({ onExitAdmin }) {
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
     setLoginError('');
+    setOtpNotice('');
+    setLoginBusy(true);
     try {
-      await loginAdmin(loginEmail, loginPassword);
+      const res = await loginAdmin(loginEmail, loginPassword);
+      if (res?.requiresOtp) {
+        setOtpPendingEmail(res.email || loginEmail);
+        setOtpCode('');
+        setOtpSecondsLeft(res.expiresInSeconds || 300);
+        setOtpNotice(
+          res.message ||
+            `A 6-digit verification code has been sent to ${res.email || loginEmail}. It expires in 5 minutes.`
+        );
+      }
     } catch (err) {
       setLoginError(err.message || 'Sign-in failed');
+    } finally {
+      setLoginBusy(false);
+    }
+  };
+
+  const handleOtpSubmit = async (e) => {
+    e.preventDefault();
+    setLoginError('');
+    setLoginBusy(true);
+    try {
+      await verifyOtp(otpPendingEmail, otpCode);
+      setOtpPendingEmail('');
+      setOtpCode('');
+    } catch (err) {
+      setLoginError(err.message || 'Verification failed');
+    } finally {
+      setLoginBusy(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    setLoginError('');
+    setOtpNotice('');
+    setLoginBusy(true);
+    try {
+      const res = await resendOtp(otpPendingEmail);
+      setOtpSecondsLeft(res.expiresInSeconds || 300);
+      setOtpNotice(res.message || `A fresh 6-digit code was sent to ${otpPendingEmail}.`);
+    } catch (err) {
+      setLoginError(err.message || 'Could not resend code');
+    } finally {
+      setLoginBusy(false);
     }
   };
 
   if (!adminUser) {
+    if (otpPendingEmail) {
+      const mins = String(Math.floor(otpSecondsLeft / 60)).padStart(2, '0');
+      const secs = String(otpSecondsLeft % 60).padStart(2, '0');
+      return (
+        <div className="admin-login-page">
+          <form className="admin-login-box" onSubmit={handleOtpSubmit}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <RojelLogo compact />
+              <span className="mono-tag">6-DIGIT OTP</span>
+            </div>
+
+            <div>
+              <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 28, fontWeight: 800, margin: '0 0 6px' }}>
+                Verify Your Sign-In
+              </h1>
+              <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
+                Enter the 6-digit verification code sent to <strong>{otpPendingEmail}</strong>.
+              </p>
+            </div>
+
+            <div
+              style={{
+                background: '#FFE7A5',
+                border: '2.5px solid #1E1E1E',
+                borderRadius: 12,
+                padding: '10px 14px',
+                fontFamily: 'var(--font-mono)',
+                fontSize: 11.5,
+                fontWeight: 700,
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+              }}
+            >
+              <span>CODE VALIDITY</span>
+              <span style={{ color: otpSecondsLeft > 0 ? '#1E1E1E' : '#B91C1C' }}>
+                {otpSecondsLeft > 0 ? `EXPIRES IN ${mins}:${secs}` : 'EXPIRED — RESEND CODE'}
+              </span>
+            </div>
+
+            <div className="neo-field">
+              <label htmlFor="admin-otp">6-Digit One-Time Code</label>
+              <input
+                id="admin-otp"
+                className="neo-input"
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                placeholder="e.g., 482915"
+                style={{
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: 22,
+                  fontWeight: 800,
+                  letterSpacing: '0.28em',
+                  textAlign: 'center',
+                }}
+                value={otpCode}
+                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                required
+                autoFocus
+              />
+            </div>
+
+            {otpNotice && (
+              <div style={{ color: '#047857', fontWeight: 700, fontSize: 13 }}>{otpNotice}</div>
+            )}
+            {loginError && (
+              <div style={{ color: '#B91C1C', fontWeight: 700, fontSize: 13 }}>{loginError}</div>
+            )}
+
+            <button type="submit" className="btn btn-gold" disabled={loginBusy || otpCode.length !== 6}>
+              <KeyRound size={15} /> {loginBusy ? 'Verifying...' : 'Verify & Open Dashboard'}
+            </button>
+
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={handleResendOtp}
+              disabled={loginBusy}
+            >
+              Resend 6-Digit Code
+            </button>
+
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => {
+                setOtpPendingEmail('');
+                setOtpCode('');
+                setLoginError('');
+              }}
+            >
+              <ArrowLeft size={14} /> Use a Different Account
+            </button>
+          </form>
+        </div>
+      );
+    }
+
     return (
       <div className="admin-login-page">
         <form className="admin-login-box" onSubmit={handleLoginSubmit}>
@@ -248,8 +414,8 @@ export default function AdminDashboard({ onExitAdmin }) {
             <div style={{ color: '#B91C1C', fontWeight: 700, fontSize: 13 }}>{loginError}</div>
           )}
 
-          <button type="submit" className="btn btn-gold">
-            <Lock size={15} /> Sign In to Admin Dashboard
+          <button type="submit" className="btn btn-gold" disabled={loginBusy}>
+            <Lock size={15} /> {loginBusy ? 'Checking Credentials...' : 'Sign In to Admin Dashboard'}
           </button>
 
           <button type="button" className="btn" onClick={onExitAdmin}>
@@ -1370,6 +1536,12 @@ export default function AdminDashboard({ onExitAdmin }) {
               ))}
             </div>
           )}
+
+          {/* ---------------- 7B. ADMIN ACCOUNTS ---------------- */}
+          {activeTab === 'admins' && <AdminAccountsTab accessToken={adminUser.accessToken} />}
+
+          {/* ---------------- 7C. EMAILS & TEMPLATES ---------------- */}
+          {activeTab === 'emails' && <EmailTemplatesTab accessToken={adminUser.accessToken} />}
 
           {/* ---------------- 8. PLANNED / UNCONFIRMED MODULES ---------------- */}
           {activeTab === 'modules' && (

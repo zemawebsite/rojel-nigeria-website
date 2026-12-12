@@ -5,10 +5,14 @@ import {
   fetchInquiries,
   fetchSiteContent,
   getDefaultSiteContent,
+  loginAdminApi,
+  logoutAdminApi,
+  resendAdminOtpApi,
   resetLocalCms,
   saveSiteContent,
   supabase,
   updateInquiryStatus,
+  verifyAdminOtpApi,
 } from '../lib/dataService';
 
 const SiteContentContext = createContext(null);
@@ -39,29 +43,6 @@ export function SiteContentProvider({ children }) {
       setInquiries(loadedInquiries);
       setLoading(false);
     })();
-
-    // Listen to backend auth state if configured
-    if (supabase) {
-      const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-        if (session?.user) {
-          const u = {
-            email: session.user.email,
-            role: 'Administrator',
-            accessToken: session.access_token,
-          };
-          setAdminUser(u);
-          fetchInquiries(session.access_token).then((rows) => {
-            if (active && Array.isArray(rows)) setInquiries(rows);
-          });
-        } else {
-          setAdminUser(null);
-        }
-      });
-      return () => {
-        active = false;
-        sub?.subscription?.unsubscribe();
-      };
-    }
 
     return () => {
       active = false;
@@ -99,37 +80,73 @@ export function SiteContentProvider({ children }) {
   );
 
   const loginAdmin = useCallback(async (email, password) => {
-    if (supabase) {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) throw new Error(error.message);
+    // Use unified backend auth (primary bypasses OTP; all other admins receive 6-digit 5-min OTP)
+    if (BACKEND_STATUS.cloudflareConfigured) {
+      const res = await loginAdminApi(email, password);
+      if (res.requiresOtp) {
+        return {
+          requiresOtp: true,
+          email: res.email,
+          expiresInSeconds: res.expiresInSeconds || 300,
+          message: res.message,
+        };
+      }
       const u = {
-        email: data.user.email,
-        role: 'Administrator',
-        accessToken: data.session.access_token,
+        email: res.user.email,
+        fullName: res.user.fullName || 'Administrator',
+        role: res.user.role || 'Administrator',
+        bypassOtp: Boolean(res.user.bypassOtp),
+        accessToken: res.token,
       };
+      sessionStorage.setItem('rojel_admin_session', JSON.stringify(u));
       setAdminUser(u);
-      const rows = await fetchInquiries(data.session.access_token);
+      const rows = await fetchInquiries(res.token);
       if (Array.isArray(rows)) setInquiries(rows);
-      return u;
+      return { requiresOtp: false, user: u };
     }
-    // Zero-config Local Preview Login
+
+    // Fallback if running without backend API
     const u = {
       email: email || 'admin@rojelnigeria.com',
+      fullName: 'Administrator',
       role: 'Administrator',
       accessToken: null,
     };
     sessionStorage.setItem('rojel_admin_session', JSON.stringify(u));
     setAdminUser(u);
+    return { requiresOtp: false, user: u };
+  }, []);
+
+  const verifyOtp = useCallback(async (email, code) => {
+    const res = await verifyAdminOtpApi(email, code);
+    const u = {
+      email: res.user.email,
+      fullName: res.user.fullName || 'Administrator',
+      role: res.user.role || 'Administrator',
+      bypassOtp: false,
+      accessToken: res.token,
+    };
+    sessionStorage.setItem('rojel_admin_session', JSON.stringify(u));
+    setAdminUser(u);
+    const rows = await fetchInquiries(res.token);
+    if (Array.isArray(rows)) setInquiries(rows);
     return u;
   }, []);
 
+  const resendOtp = useCallback(async (email) => {
+    return resendAdminOtpApi(email);
+  }, []);
+
   const logoutAdmin = useCallback(async () => {
+    if (adminUser?.accessToken) {
+      await logoutAdminApi(adminUser.accessToken);
+    }
     if (supabase) {
-      await supabase.auth.signOut();
+      await supabase.auth.signOut().catch(() => {});
     }
     sessionStorage.removeItem('rojel_admin_session');
     setAdminUser(null);
-  }, []);
+  }, [adminUser]);
 
   const resetToDefaults = useCallback(async () => {
     const fresh = resetLocalCms();
@@ -151,6 +168,8 @@ export function SiteContentProvider({ children }) {
         submitProjectInquiry,
         setInquiryStatus,
         loginAdmin,
+        verifyOtp,
+        resendOtp,
         logoutAdmin,
         resetToDefaults,
       }}

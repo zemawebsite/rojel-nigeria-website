@@ -352,6 +352,121 @@ export function resetLocalCms() {
   return getDefaultSiteContent();
 }
 
+/* ---------------- ADMIN AUTH, 6-DIGIT OTP, ADMINS & EMAILS ---------------- */
+export async function loginAdminApi(email, password) {
+  if (!CLOUDFLARE_API_URL) {
+    throw new Error('Backend service is unavailable.');
+  }
+  const res = await fetch(`${CLOUDFLARE_API_URL}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || 'Sign-in failed. Please check your credentials.');
+  }
+  return data;
+}
+
+export async function verifyAdminOtpApi(email, code) {
+  const res = await fetch(`${CLOUDFLARE_API_URL}/api/auth/verify-otp`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, code }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || 'Invalid or expired verification code.');
+  }
+  return data;
+}
+
+export async function resendAdminOtpApi(email) {
+  const res = await fetch(`${CLOUDFLARE_API_URL}/api/auth/resend-otp`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || 'Could not resend verification code.');
+  }
+  return data;
+}
+
+export async function logoutAdminApi(token) {
+  if (!CLOUDFLARE_API_URL || !token) return;
+  try {
+    await fetch(`${CLOUDFLARE_API_URL}/api/auth/logout`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  } catch {
+    // ignore
+  }
+}
+
+export async function fetchAdminsApi(token) {
+  if (!CLOUDFLARE_API_URL || !token) return [];
+  const res = await fetch(`${CLOUDFLARE_API_URL}/api/admins`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Could not load admin accounts');
+  return data.admins || [];
+}
+
+export async function createAdminApi(payload, token) {
+  const res = await fetch(`${CLOUDFLARE_API_URL}/api/admins`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Could not create admin account');
+  return data;
+}
+
+export async function deleteAdminApi(id, token) {
+  const res = await fetch(`${CLOUDFLARE_API_URL}/api/admins/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Could not remove admin account');
+  return data;
+}
+
+export async function fetchEmailLogsApi(token) {
+  if (!CLOUDFLARE_API_URL || !token) return { logs: [], emailConfigured: false };
+  const res = await fetch(`${CLOUDFLARE_API_URL}/api/emails/logs`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) return { logs: [], emailConfigured: false };
+  return { logs: data.logs || [], emailConfigured: Boolean(data.emailConfigured) };
+}
+
+export async function sendTestEmailApi({ to, template }, token) {
+  const res = await fetch(`${CLOUDFLARE_API_URL}/api/emails/test`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ to, template }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.providerInfo || data.error || 'Email delivery failed');
+  }
+  return data;
+}
+
 /* ---------------- UPLOAD PROJECT IMAGE TO CLOUD STORAGE ---------------- */
 export async function uploadProjectImage(file) {
   if (!file) throw new Error('No file selected');
