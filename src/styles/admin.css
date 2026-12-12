@@ -24,6 +24,34 @@
   overflow-y: auto;
 }
 
+.admin-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.admin-mobile-quick-actions {
+  display: none;
+}
+
+.admin-user-card {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(245, 196, 0, 0.12);
+  border: 1.5px solid rgba(245, 196, 0, 0.45);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.admin-sidebar-actions {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .admin-nav {
   display: flex;
   flex-direction: column;
@@ -231,24 +259,71 @@
     grid-template-columns: 1fr;
   }
   .admin-sidebar {
-    position: static;
+    position: sticky;
+    top: 0;
+    z-index: 40;
     height: auto;
+    padding: 12px 14px 10px;
+    gap: 10px;
     border-right: none;
     border-bottom: var(--line);
+    overflow: visible;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+  }
+  .admin-mobile-quick-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .admin-mobile-quick-actions .btn-sm {
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+  .admin-user-card,
+  .admin-sidebar-actions {
+    display: none;
   }
   .admin-nav {
     flex-direction: row;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 8px;
+    padding: 2px 0 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .admin-nav::-webkit-scrollbar {
+    display: none;
   }
   .admin-nav-btn {
+    flex: 0 0 auto;
     width: auto;
+    white-space: nowrap;
+    padding: 8px 13px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.06);
   }
-  .admin-kpi-grid,
+  .admin-topbar {
+    position: static;
+    padding: 14px 16px;
+    gap: 10px;
+  }
+  .admin-content {
+    padding: 18px 14px 88px;
+    gap: 16px;
+  }
+  .admin-card {
+    padding: 18px 16px;
+    border-radius: 16px;
+  }
+  .admin-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
   .admin-form-grid {
     grid-template-columns: 1fr;
-  }
-  .admin-topbar,
-  .admin-content {
-    padding-inline: 18px;
   }
 }

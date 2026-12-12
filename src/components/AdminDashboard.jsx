@@ -662,21 +662,21 @@ export default function AdminDashboard({ onExitAdmin }) {
 
   return (
     <div className="admin-shell">
-      {/* Left Carbon Sidebar */}
+      {/* Left Carbon Sidebar (Desktop) / Sticky Top Header + Horizontal Tabs (Mobile) */}
       <aside className="admin-sidebar">
-        <RojelLogo dark compact />
+        <div className="admin-brand-row">
+          <RojelLogo dark compact />
+          <div className="admin-mobile-quick-actions">
+            <button type="button" className="btn btn-gold btn-sm" onClick={onExitAdmin} title="View Live Site">
+              <ExternalLink size={13} /> Site
+            </button>
+            <button type="button" className="btn btn-sm" onClick={logoutAdmin} title="Sign Out" aria-label="Sign Out">
+              <LogOut size={13} />
+            </button>
+          </div>
+        </div>
 
-        <div
-          style={{
-            padding: '10px 12px',
-            borderRadius: 12,
-            background: 'rgba(245, 196, 0, 0.12)',
-            border: '1.5px solid rgba(245, 196, 0, 0.45)',
-            fontFamily: 'var(--font-mono)',
-            fontSize: 10.5,
-            lineHeight: 1.5,
-          }}
-        >
+        <div className="admin-user-card">
           <div style={{ color: '#F5C400', fontWeight: 700 }}>SIGNED IN</div>
           <div style={{ wordBreak: 'break-all' }}>{adminUser.email}</div>
           <div style={{ color: '#A1A1AA', marginTop: 2 }}>{adminUser.role}</div>
@@ -699,10 +699,13 @@ export default function AdminDashboard({ onExitAdmin }) {
                 type="button"
                 data-tour={`admin-tab-${t.id}`}
                 className={`admin-nav-btn ${activeTab === t.id ? 'is-active' : ''}`}
-                onClick={() => setActiveTab(t.id)}
+                onClick={(e) => {
+                  setActiveTab(t.id);
+                  e.currentTarget.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                }}
               >
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-                  <Icon size={16} />
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                  <Icon size={15} />
                   {t.label}
                 </span>
                 {badge !== null && <span className="admin-count-pill">{badge}</span>}
@@ -711,7 +714,7 @@ export default function AdminDashboard({ onExitAdmin }) {
           })}
         </nav>
 
-        <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div className="admin-sidebar-actions">
           <button type="button" className="btn btn-gold btn-sm" onClick={onExitAdmin}>
             <ExternalLink size={14} /> View Live Site
           </button>
