@@ -1,9 +1,9 @@
 {
-  "id": "/rojel-nigeria-website/admin",
+  "id": "/rojel-nigeria-website/admin/",
   "name": "Rojel Nigeria Admin Portal",
   "short_name": "Rojel Admin",
   "description": "Installable Admin Portal for Rojel Nigeria Limited with real-time consultation, appointment & newsletter notifications.",
-  "start_url": "/rojel-nigeria-website/admin",
+  "start_url": "/rojel-nigeria-website/admin/",
   "scope": "/rojel-nigeria-website/",
   "display": "standalone",
   "orientation": "portrait",
