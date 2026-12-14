@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Lock, Mail, Phone } from 'lucide-react';
+import { Mail, Phone } from 'lucide-react';
 import { RojelLogo, SteelBracket } from './RojelArtwork';
 import { useSiteContent } from '../context/SiteContentContext';
 
@@ -93,14 +93,6 @@ export default function FooterBookend({ onNavigate, onOpenAdmin }) {
               <a href={`mailto:${company.primaryEmail}`} className="foot-pill">
                 <Mail size={14} /> {company.primaryEmail}
               </a>
-              <button
-                type="button"
-                className="foot-pill"
-                style={{ background: '#F5C400', color: '#1E1E1E', borderColor: '#F5C400', cursor: 'pointer' }}
-                onClick={onOpenAdmin}
-              >
-                <Lock size={14} /> Admin Dashboard
-              </button>
             </div>
           </div>
 

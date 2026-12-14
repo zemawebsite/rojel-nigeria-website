@@ -8,11 +8,11 @@ import { useSiteContent } from '../context/SiteContentContext';
 gsap.registerPlugin(ScrollTrigger);
 
 const MOBILE_ENGINEERING_BADGES = [
-  { id: 'b1', text: '#17-COMPETENCES', bg: '#F5C400', fg: '#1E1E1E', rot: -2 },
-  { id: 'b2', text: 'EPC TURNKEY', bg: '#1E1E1E', fg: '#F5C400', rot: 2 },
-  { id: 'b3', text: 'STRUCTURAL STEEL', bg: '#FFE7A5', fg: '#1E1E1E', rot: -1.5 },
-  { id: 'b4', text: 'OFFSHORE MARINE', bg: '#EEF0F4', fg: '#1E1E1E', rot: 1.8 },
-  { id: 'b5', text: 'ONSHORE • SWAMP', bg: '#FFFFFF', fg: '#1E1E1E', rot: -1.2 },
+  { id: 'b1', text: '#17-COMPETENCES', bg: '#F5C400', fg: '#1E1E1E' },
+  { id: 'b2', text: 'EPC TURNKEY', bg: '#1E1E1E', fg: '#F5C400' },
+  { id: 'b3', text: 'STRUCTURAL STEEL', bg: '#FFE7A5', fg: '#1E1E1E' },
+  { id: 'b4', text: 'OFFSHORE MARINE', bg: '#EEF0F4', fg: '#1E1E1E' },
+  { id: 'b5', text: 'ONSHORE • SWAMP', bg: '#FFFFFF', fg: '#1E1E1E' },
 ];
 
 export default function HeroSection({ onNavigate, onOpenConsultation }) {
@@ -186,7 +186,6 @@ export default function HeroSection({ onNavigate, onOpenConsultation }) {
                 style={{
                   background: b.bg,
                   color: b.fg,
-                  transform: `rotate(${b.rot}deg)`,
                 }}
               >
                 {b.text}

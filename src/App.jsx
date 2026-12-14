@@ -26,44 +26,38 @@ const PUBLIC_TOUR_STEPS = [
   {
     id: 'welcome',
     selector: '[data-tour="hero-brand"]',
-    title: 'Welcome to Rojel Nigeria Limited',
-    description:
-      'Explore our Major Construction Works & Engineering capabilities. You can even drag and spin the interactive Rojel 3D cube right beside our emblem.',
+    title: 'Welcome to Rojel Nigeria',
+    description: 'Drag and spin our 3D emblem right beside the ROJEL mark.',
   },
   {
     id: 'services',
-    selector: '#services',
-    title: 'Flagship Engineering Divisions',
-    description:
-      'Hover over any 3D tilt card to inspect our Civil Works & Bridges, Oil & Gas EPC, and Marine & Structural Steel divisions.',
+    selector: '#flagship',
+    title: 'Engineering Divisions',
+    description: 'Explore our Civil Works, Oil & Gas EPC, and Marine & Steel divisions.',
   },
   {
     id: 'projects',
     selector: '#reel',
-    title: 'Completed Projects Showcase',
-    description:
-      'Scroll horizontally through our real completed roads, university halls, and equipment yard. Click any project card to read full specs or expand photos to Full Screen.',
+    title: 'Completed Projects',
+    description: 'Browse real site photos—tap any card to zoom Full Screen or view all 41 projects.',
   },
   {
     id: 'competences',
     selector: '#competences',
-    title: '17 Certified Core Competences',
-    description:
-      'Filter all 17 engineering disciplines by category—Civil, Oil & Gas, Marine, Steel, or Environmental—and click any item to request a quote.',
+    title: '17 Core Competences',
+    description: 'Filter our 17 certified engineering services and tap any item to book a consultation.',
   },
   {
     id: 'offices',
     selector: '#offices',
-    title: 'Head Office & Regional Hubs',
-    description:
-      'Connect directly with our Enugu Headquarters, Port Harcourt, and Abuja operational offices with one-tap call and map directions.',
+    title: 'Regional Offices',
+    description: 'Find our Enugu Head Office, Port Harcourt, and Abuja hubs with one-tap maps.',
   },
   {
     id: 'brief',
     selector: '#brief',
-    title: 'Join Our Engineering Newsletter',
-    description:
-      'Subscribe here to receive official Rojel Nigeria Limited project completions, engineering dispatches, and corporate updates straight to your inbox.',
+    title: 'Rojel Newsletter',
+    description: 'Subscribe for major project completions and official company dispatches.',
   },
 ];
 

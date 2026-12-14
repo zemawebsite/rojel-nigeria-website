@@ -2046,26 +2046,37 @@ dialog.neo-lightbox::backdrop {
 
 .tour-card {
   position: fixed;
-  right: 24px;
-  bottom: 24px;
+  right: 18px;
+  bottom: 18px;
   z-index: 98;
-  width: min(410px, calc(100vw - 28px));
+  width: min(340px, calc(100vw - 24px));
   background: var(--cream);
   color: var(--ink);
   border: var(--line);
-  border-radius: 20px;
-  box-shadow: 0 10px 0 var(--gold), 0 16px 40px rgba(0, 0, 0, 0.45);
+  border-radius: 18px;
+  box-shadow: 0 8px 0 var(--gold), 0 14px 32px rgba(0, 0, 0, 0.42);
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  transition: top 0.25s ease, bottom 0.25s ease;
+}
+
+.tour-card.is-top {
+  top: 14px;
+  bottom: auto;
+}
+
+.tour-card.is-bottom {
+  bottom: 14px;
+  top: auto;
 }
 
 .tour-card-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 12px 16px;
+  gap: 8px;
+  padding: 9px 14px;
   background: var(--ink);
   color: var(--paper);
   border-bottom: 3px solid var(--ink);
@@ -2076,7 +2087,7 @@ dialog.neo-lightbox::backdrop {
   align-items: center;
   gap: 6px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--gold);
@@ -2086,8 +2097,8 @@ dialog.neo-lightbox::backdrop {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 999px;
   border: 2px solid var(--gold);
   background: transparent;
@@ -2102,34 +2113,34 @@ dialog.neo-lightbox::backdrop {
 }
 
 .tour-card-body {
-  padding: 18px 18px 10px;
+  padding: 12px 14px 6px;
 }
 
 .tour-title {
   font-family: var(--font-display);
-  font-size: 21px;
+  font-size: 17.5px;
   font-weight: 800;
   line-height: 1.18;
-  margin: 0 0 8px;
+  margin: 0 0 5px;
 }
 
 .tour-desc {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.55;
+  font-size: 13px;
+  line-height: 1.45;
   color: var(--muted);
 }
 
 .tour-dots {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 18px 10px;
+  gap: 5px;
+  padding: 4px 14px 8px;
 }
 
 .tour-dot {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   padding: 0;
   border-radius: 999px;
   border: 2px solid var(--ink);
@@ -2139,7 +2150,7 @@ dialog.neo-lightbox::backdrop {
 }
 
 .tour-dot.is-active {
-  width: 24px;
+  width: 20px;
   background: var(--gold);
 }
 
@@ -2147,8 +2158,8 @@ dialog.neo-lightbox::backdrop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 12px 16px 16px;
+  gap: 8px;
+  padding: 10px 14px 12px;
   border-top: 2px solid rgba(30, 30, 30, 0.12);
   background: #fff6dc;
 }
@@ -2230,10 +2241,17 @@ dialog.neo-lightbox::backdrop {
 
 @media (max-width: 640px) {
   .tour-card {
-    right: 14px;
-    left: 14px;
-    bottom: 14px;
+    right: 12px;
+    left: 12px;
     width: auto;
+  }
+  .tour-card.is-top {
+    top: 12px;
+    bottom: auto;
+  }
+  .tour-card.is-bottom {
+    bottom: 12px;
+    top: auto;
   }
   .floating-utility-dock {
     right: 12px;

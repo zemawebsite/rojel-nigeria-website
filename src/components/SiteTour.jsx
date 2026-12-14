@@ -20,6 +20,7 @@ export default function SiteTour({
     }
   });
   const [spotRect, setSpotRect] = useState(null);
+  const [cardPlacement, setCardPlacement] = useState('bottom'); // 'top' | 'bottom'
   const [showTopBtn, setShowTopBtn] = useState(false);
 
   const currentStep = steps[stepIdx] || null;
@@ -83,27 +84,34 @@ export default function SiteTour({
     return () => window.removeEventListener('keydown', onKey);
   }, [isOpen, markSeenAndClose, goNext, goPrev]);
 
-  // Measure target element & scroll into view whenever step changes
+  // Measure target element & smartly position floating card away from the spotlight
   const measureTarget = useCallback(() => {
     if (!isOpen || !currentStep?.selector) {
       setSpotRect(null);
+      setCardPlacement('bottom');
       return;
     }
     const el = document.querySelector(currentStep.selector);
     if (!el) {
       setSpotRect(null);
+      setCardPlacement('bottom');
       return;
     }
     const r = el.getBoundingClientRect();
-    const pad = 8;
+    const pad = 6;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    // Clamp spotlight inside viewport so huge sections stay neat
-    const top = Math.max(8, Math.min(r.top - pad, vh - 60));
+    // Clamp tall sections to a clean visible spotlight frame so user sees content clearly
+    const top = Math.max(10, Math.min(r.top - pad, vh - 120));
     const left = Math.max(8, r.left - pad);
     const width = Math.min(r.width + pad * 2, vw - left - 8);
-    const height = Math.min(r.height + pad * 2, Math.max(64, vh - top - 8));
+    const maxSpotH = Math.min(vh * 0.48, vh - top - 16);
+    const height = Math.max(56, Math.min(r.height + pad * 2, maxSpotH));
     setSpotRect({ top, left, width, height });
+
+    // Smart placement: if spotlight sits in lower half of screen, float tour card at TOP!
+    const spotCenterY = top + height / 2;
+    setCardPlacement(spotCenterY > vh * 0.52 ? 'top' : 'bottom');
   }, [isOpen, currentStep]);
 
   useEffect(() => {
@@ -171,7 +179,7 @@ export default function SiteTour({
             <div className="tour-backdrop" />
           )}
 
-          <div className="tour-card" data-lenis-prevent>
+          <div className={`tour-card ${cardPlacement === 'top' ? 'is-top' : 'is-bottom'}`} data-lenis-prevent>
             <div className="tour-card-head">
               <span className="tour-step-pill">
                 <Sparkles size={12} /> STEP {stepIdx + 1} OF {steps.length}
