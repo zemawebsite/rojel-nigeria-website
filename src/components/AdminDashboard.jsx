@@ -162,6 +162,29 @@ export default function AdminDashboard({ onExitAdmin }) {
   const [otpNotice, setOtpNotice] = useState('');
   const [otpSecondsLeft, setOtpSecondsLeft] = useState(0);
 
+  // Register Admin-only PWA manifest + Service Worker immediately (even on /admin login screen!)
+  useEffect(() => {
+    const base = import.meta.env.BASE_URL || '/';
+    let linkEl = document.querySelector('link[rel="manifest"]');
+    const createdManifest = !linkEl;
+    if (!linkEl) {
+      linkEl = document.createElement('link');
+      linkEl.rel = 'manifest';
+      document.head.appendChild(linkEl);
+    }
+    linkEl.href = `${base}admin-manifest.json`;
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register(`${base}admin-sw.js`, { scope: base }).catch(() => {});
+    }
+
+    return () => {
+      if (createdManifest && linkEl && linkEl.parentNode) {
+        linkEl.parentNode.removeChild(linkEl);
+      }
+    };
+  }, []);
+
   useEffect(() => {
     if (!otpPendingEmail || otpSecondsLeft <= 0) return;
     const t = setInterval(() => {
