@@ -106,7 +106,7 @@ export default function AdminNewsletterTab({ accessToken }) {
         accessToken
       );
       setNotice(
-        `Broadcast processed for ${res.total} subscriber(s): ${res.sent} sent${res.failed ? `, ${res.failed} pending/failed` : ''}.`
+        `Broadcast processed for ${res.total} subscriber(s): ${res.sent} sent${res.failed ? `, ${res.failed} failed${res.lastError ? ` (${res.lastError})` : ''}` : ''}.`
       );
     } catch (err) {
       setError(err.message || 'Could not push newsletter broadcast.');

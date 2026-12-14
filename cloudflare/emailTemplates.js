@@ -32,12 +32,13 @@ function wrapRojelLayout({ preheader, badge, headline, bodyHtml, footerNote }) {
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 <tr>
                   <td valign="middle" width="52">
-                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:44px;height:44px;border:3px solid #F5C400;background-color:#141417;">
-                      <tr>
-                        <td width="50%" align="right" valign="middle" style="background-color:#141417;color:#FFFFFF;font-family:Georgia,serif;font-size:24px;font-weight:bold;padding-right:1px;line-height:1;">R</td>
-                        <td width="50%" align="left" valign="middle" style="background-color:#F5C400;color:#141417;font-family:Georgia,serif;font-size:11px;font-weight:bold;padding-left:2px;line-height:1;">NL</td>
-                      </tr>
-                    </table>
+                    <img
+                      src="https://zemawebsite.github.io/rojel-nigeria-website/icons/rojel-email-logo.png"
+                      width="46"
+                      height="46"
+                      alt="Rojel Nigeria Limited"
+                      style="display:block;width:46px;height:46px;border-radius:4px;border:0;"
+                    />
                   </td>
                   <td valign="middle" style="padding-left:12px;">
                     <div style="font-size:18px;font-weight:800;letter-spacing:0.04em;color:#FFFFFF;line-height:1.1;">ROJEL NIG. LTD</div>
