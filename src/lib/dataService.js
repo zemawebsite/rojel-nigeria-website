@@ -5,9 +5,11 @@ import {
   EPC_ROADMAP,
   FAQS,
   FLAGSHIP_TERRAIN_CARDS,
+  MD_INTRODUCTION,
   REEL_PROJECTS,
   REGIONAL_OFFICES,
   SERVICE_PILLARS,
+  TRIPARTITE_DIVISIONS,
 } from '../data/rojelData';
 import { PAST_PROJECTS_GALLERY } from '../data/galleryData';
 
@@ -38,11 +40,12 @@ export function getDefaultSiteContent() {
     company: {
       shortName: COMPANY.shortName,
       fullName: COMPANY.fullName,
+      foundedYear: COMPANY.foundedYear,
       tagline: COMPANY.tagline,
       specialization: COMPANY.specialization,
       heroWordmark: 'ROJEL',
       heroSubtitle:
-        'Delivering high-impact road & bridge construction, swamp oil drilling pads, marine jetties, shoreline dredging, structural steel fabrication, and turnkey EPC contracts across Nigeria.',
+        'Serving states, federal government, multinational oil & gas industries, and private clients since 1992 across civil, roads, building, mechanical & electrical engineering, manufacturing, and supply.',
       primaryPhone: COMPANY.primaryPhone,
       primaryPhoneFormatted: COMPANY.primaryPhoneFormatted,
       primaryEmail: COMPANY.primaryEmail,
@@ -64,6 +67,8 @@ export function getDefaultSiteContent() {
       'Built to Endure',
     ],
     leadership: COMPANY.leadership,
+    mdIntroduction: MD_INTRODUCTION,
+    tripartiteDivisions: TRIPARTITE_DIVISIONS,
     flagshipCards: FLAGSHIP_TERRAIN_CARDS,
     servicePillars: SERVICE_PILLARS,
     competences: ALL_17_COMPETENCES,
@@ -119,6 +124,27 @@ export function getDefaultInquiries() {
   ];
 }
 
+function mergeWithDefaults(remote) {
+  const defaults = getDefaultSiteContent();
+  if (!remote || typeof remote !== 'object') return defaults;
+  return {
+    ...defaults,
+    ...remote,
+    company: {
+      ...defaults.company,
+      ...(remote.company || {}),
+    },
+    mdIntroduction: {
+      ...defaults.mdIntroduction,
+      ...(remote.mdIntroduction || {}),
+    },
+    tripartiteDivisions:
+      Array.isArray(remote.tripartiteDivisions) && remote.tripartiteDivisions.length > 0
+        ? remote.tripartiteDivisions
+        : defaults.tripartiteDivisions,
+  };
+}
+
 /* ---------------- READ / WRITE SITE CONTENT ---------------- */
 export async function fetchSiteContent() {
   // 1. Prefer Cloudflare D1 Edge API for ultra-fast public reads when configured
@@ -127,7 +153,7 @@ export async function fetchSiteContent() {
       const res = await fetch(`${CLOUDFLARE_API_URL}/api/site-content`);
       if (res.ok) {
         const json = await res.json();
-        if (json?.content) return { ...getDefaultSiteContent(), ...json.content };
+        if (json?.content) return mergeWithDefaults(json.content);
       }
     } catch {
       // Fall through to Supabase / local cache
@@ -143,7 +169,7 @@ export async function fetchSiteContent() {
         .eq('slug', 'main')
         .maybeSingle();
       if (!error && data?.payload) {
-        return { ...getDefaultSiteContent(), ...data.payload };
+        return mergeWithDefaults(data.payload);
       }
     } catch {
       // Fall through to local storage
@@ -154,7 +180,7 @@ export async function fetchSiteContent() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY_CONTENT);
     if (raw) {
-      return { ...getDefaultSiteContent(), ...JSON.parse(raw) };
+      return mergeWithDefaults(JSON.parse(raw));
     }
   } catch {
     // ignore corrupted local storage

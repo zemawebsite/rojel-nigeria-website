@@ -123,6 +123,83 @@ export default function LeadershipAndRoadmap() {
           </div>
         </div>
 
+        {/* Part A2: Official Managing Director's Corporate Introduction */}
+        {content.mdIntroduction && (
+          <div className="md-intro-card" style={{ marginTop: 48 }}>
+            <div className="md-intro-head">
+              <span className="mono-tag" style={{ background: '#F5C400' }}>
+                <span className="dot" /> {content.mdIntroduction.eyebrow}
+              </span>
+              <span className="mono-tag is-paper">SAFE MODERN INNOVATION &amp; HSE</span>
+            </div>
+            <h3 className="md-intro-title">{content.mdIntroduction.heading}</h3>
+            <div className="md-intro-body">
+              {(content.mdIntroduction.paragraphs || []).map((para, idx) => (
+                <p key={idx}>{para}</p>
+              ))}
+            </div>
+            <div className="md-intro-footer">
+              <div>
+                <div className="md-sign-name">{content.mdIntroduction.signatoryName}</div>
+                <div className="md-sign-role">{content.mdIntroduction.signatoryRole}</div>
+              </div>
+              <div className="md-intro-pills">
+                <span className="mono-tag is-paper">SINCE 1992</span>
+                <span className="mono-tag is-dark">NATIONWIDE BOARD</span>
+                <span className="mono-tag">ECOSYSTEM PROTECTION</span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Part A3: Tripartite Operational Frame (ROENG • ROM • ROS) */}
+        {Array.isArray(content.tripartiteDivisions) && content.tripartiteDivisions.length > 0 && (
+          <div style={{ marginTop: 64 }}>
+            <div className="split-head" style={{ marginBottom: 28 }}>
+              <div>
+                <span className="mono-tag is-dark" style={{ marginBottom: 14 }}>
+                  <span className="dot" /> TRIPARTITE OPERATIONAL FRAME
+                </span>
+                <h2 className="flex-head">
+                  Three specialized
+                  <br />
+                  divisions.
+                </h2>
+              </div>
+              <p className="lede">
+                Rojel Nigeria Limited operates through a unified tripartite structure—combining
+                engineering construction, in-house manufacturing, and nationwide technical supply.
+              </p>
+            </div>
+
+            <div className="tripartite-grid">
+              {content.tripartiteDivisions.map((div) => (
+                <article key={div.code} className="tripartite-card">
+                  <div className="tripartite-top">
+                    <span
+                      className="tripartite-code"
+                      style={{ background: div.accent || '#F5C400' }}
+                    >
+                      {div.code}
+                    </span>
+                    <span className="tripartite-sub">{div.subtitle}</span>
+                  </div>
+                  <h3 className="tripartite-name">{div.name}</h3>
+                  <p className="tripartite-desc">{div.description}</p>
+                  <ul className="tripartite-list">
+                    {(div.highlights || []).map((item, idx) => (
+                      <li key={idx}>
+                        <span className="tripartite-bullet" aria-hidden="true" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Part B: 5-Stage EPC Delivery Roadmap (DevFest .road Stacked Cards) */}
         <div className="split-head" style={{ marginTop: 64, marginBottom: 32 }}>
           <div>

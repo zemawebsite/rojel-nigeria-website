@@ -4,6 +4,7 @@ export const assetUrl = (relPath) =>
 export const COMPANY = {
   shortName: 'ROJEL NIG. LTD',
   fullName: 'Rojel Nigeria Limited',
+  foundedYear: '1992',
   tagline: 'Engineers • Manufacturers • Merchants',
   specialization: 'Major Construction Works and Engineering',
   primaryPhone: '08033097772',
@@ -365,25 +366,79 @@ export const REGIONAL_OFFICES = [
   },
 ];
 
+export const TRIPARTITE_DIVISIONS = [
+  {
+    code: 'ROENG',
+    name: 'Rojel Engineers',
+    subtitle: 'Construction & Engineering Design',
+    accent: '#F5C400',
+    description:
+      'High record of success executing Civil, Roads, Building, Mechanical, and Electrical Engineering works as Main Contractors, Sub-Contractors, or in strategic Partnership arrangements.',
+    highlights: [
+      'Civil, Roads & Building Works',
+      'Mechanical & Electrical Engineering',
+      'Main, Sub-Contractor & Partnership Delivery',
+    ],
+  },
+  {
+    code: 'ROM',
+    name: 'Rojel Manufacturing',
+    subtitle: 'Construction Materials Production',
+    accent: '#FFE7A5',
+    description:
+      'Dedicated in-house manufacturing of durable construction materials—spanning the design and fabrication of structural steelworks, precast concrete units, and roofing systems.',
+    highlights: [
+      'Design & Production of Steel Structures',
+      'Sandcrete & Precast Concrete Materials',
+      'Tropical Roofing Materials',
+    ],
+  },
+  {
+    code: 'ROS',
+    name: 'Rojel Merchants & Supplies',
+    subtitle: 'Importation, Equipment & General Supply',
+    accent: '#FFFFFF',
+    description:
+      'Reliable importation and nationwide supply of specialized engineering infrastructure, heavy construction plants, institutional systems, and essential operational equipment.',
+    highlights: [
+      'Bailey Bridges & Construction Plants/Equipment',
+      'Computer Hardware, Software & Security Devices',
+      'Automobiles, Office, Hospital & Household Equipment',
+    ],
+  },
+];
+
+export const MD_INTRODUCTION = {
+  eyebrow: 'CORPORATE INTRODUCTION // ESTABLISHED 1992',
+  heading: 'Over three decades of indigenous engineering excellence.',
+  paragraphs: [
+    'ROJEL NIGERIA LIMITED is a fully registered indigenous company that has been delivering professional services since 1992 to State and Federal Governments, multinational oil prospecting companies and industries, private firms, and individuals across Nigeria. We are structured to deliver efficient, high-impact solutions across engineering (civil, roads, building, mechanical, and electrical), manufacturing, and merchandising & supply of goods and services.',
+    'In engineering, Rojel has achieved significant milestones through our commitment to solving complex technical challenges using appropriate modern technological methods. Our engineers are highly qualified and academically sound with cognate field experience across their disciplines—and undertake regular refresher courses to stay abreast of safe modern technological innovations and procedures.',
+    'Our Board of Directors is represented nationwide, fostering strong and cordial relationships with every host community where we execute projects. Above all, ROJEL NIGERIA LIMITED is deeply committed to safe working practices and procedures that protect our personnel, work environment, and ecosystem while delivering quality services efficiently and expeditiously.',
+  ],
+  signatoryName: 'Engr. Nnanyelugo Onyemelukwe',
+  signatoryRole: 'Managing Director, Rojel Nigeria Limited',
+};
+
 export const FAQS = [
   {
     q: 'What is Rojel Nigeria Limited’s core area of specialization?',
-    a: 'Rojel Nigeria Limited (ROJEL NIG. LTD) specializes in Major Construction Works and Engineering—operating as Engineers, Manufacturers, and Merchants across 17 core competences including civil design, roads & bridges, deep/shallow piling & jetties, land & swamp oil drilling location prep, rigid drilling pads, shoreline protection & dredging, structural steel fabrication, waste treatment plants, flow-line hook-ups, and turnkey EPC contracts.',
+    a: 'Operating since 1992, Rojel Nigeria Limited (ROJEL NIG. LTD) is a fully registered indigenous company specializing in Major Construction Works and Engineering across a tripartite operational frame: Rojel Engineers (ROENG), Rojel Manufacturing (ROM), and Rojel Merchants & Supplies (ROS)—covering 17 core competences from civil roads, bridges, and buildings to oil & gas EPC, steel fabrication, precast concrete, and specialized equipment supply.',
   },
   {
     q: 'Which terrains and Nigerian regions can Rojel mobilize to?',
-    a: 'With our Head Office at KM 8 Enugu-Abakaliki Expressway (Enugu) and regional hubs in Port Harcourt (Rivers State) and Wuse Zone 4 (Abuja), we mobilize equipment and engineering crews nationwide across Onshore Urban, Swamp / Niger Delta, and Offshore / Coastal marine terrains.',
+    a: 'With our Head Office at KM 8 Enugu-Abakaliki Expressway (Enugu), regional hubs in Port Harcourt (Rivers State) and Wuse Zone 4 (Abuja), and a nationwide Board of Directors supporting cordial host-community relations, we mobilize equipment and engineering crews nationwide across Onshore Urban, Swamp / Niger Delta, and Offshore / Coastal marine terrains.',
   },
   {
     q: 'Does Rojel handle both civil construction and oil & gas EPC projects?',
-    a: 'Yes. We deliver full EPC (Engineering, Procurement, and Construction) contract services—covering land and swamp oil drilling location preparation, rigid hard-standing drilling pads, waste pits, overhead reservoirs, oil spill bunds, offshore/onshore structural steel fabrication, and plant/flow-line hook-ups alongside major civil road, bridge, and industrial building works.',
+    a: 'Yes. Through ROENG, ROM, and ROS, we execute Civil, Roads, Building, Mechanical, and Electrical Engineering works as Main Contractors, Sub-Contractors, or in Partnership—alongside full EPC contract services covering land and swamp oil drilling pads, waste pits, overhead reservoirs, structural steel fabrication, and plant/flow-line hook-ups.',
   },
   {
     q: 'How does Rojel approach Environmental Engineering and HSE compliance?',
-    a: 'Environmental stewardship is built into our core service offering. We design, install, and maintain industrial waste treatment plants, engineer concrete oil spill containment bunds and drainage structures, and enforce strict zero-incident HSE protocols across every site.',
+    a: 'Safety and ecosystem protection are core to our operations. Our engineers undergo continuous refresher courses in safe modern technological procedures, while our teams design, install, and maintain waste treatment plants, oil spill containment bunds, and strict zero-incident HSE protocols across every site.',
   },
   {
-    q: 'How can we request a tender quote or submit an engineering brief?',
-    a: 'Use the Interactive Project Brief Builder above to configure your discipline and terrain, call our direct line on 0803 309 7772 (+234 803 309 7772), or email specifications directly to rojelnigeria@gmail.com.',
+    q: 'How can we book a physical consultation or request a tender proposal?',
+    a: 'Click “Book Consultation” in the top navigation bar to schedule a physical consultation at our Enugu, Port Harcourt, or Abuja offices, call our direct line on 0803 309 7772 (+234 803 309 7772), or email specifications directly to rojelnigeria@gmail.com.',
   },
 ];

@@ -45,33 +45,33 @@ export default function ImpactMetricsBand() {
               {count}+
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-              <span className="mono-tag is-paper">ENGINEERS</span>
-              <span className="mono-tag">MANUFACTURERS</span>
-              <span className="mono-tag is-dark">MERCHANTS</span>
+              <span className="mono-tag is-paper">ROENG • ENGINEERS</span>
+              <span className="mono-tag">ROM • MANUFACTURING</span>
+              <span className="mono-tag is-dark">ROS • MERCHANTS</span>
             </div>
-            <p style={{ margin: 0, fontWeight: 700, fontSize: 16, maxWidth: '38ch' }}>
-              Proven core engineering competences executed across Nigeria’s major civil, energy, and marine infrastructure corridors.
+            <p style={{ margin: 0, fontWeight: 700, fontSize: 16, maxWidth: '40ch' }}>
+              Proven indigenous engineering competences delivered since 1992 for state &amp; federal governments, oil &amp; gas multinationals, private firms, and individuals across Nigeria.
             </p>
           </div>
 
           <div className="stat-tiles">
             <div className="stat-tile">
               <div className="stat-bar" />
-              <div className="stat-val">{content.offices.length}</div>
-              <div className="stat-lbl">REGIONAL HUBS</div>
-              <div className="stat-sub">Enugu Head Office, Port Harcourt &amp; Abuja operations</div>
+              <div className="stat-val">{content.company?.foundedYear || '1992'}</div>
+              <div className="stat-lbl">ESTABLISHED</div>
+              <div className="stat-sub">30+ years serving governments, oil &amp; gas &amp; private industry</div>
             </div>
             <div className="stat-tile">
               <div className="stat-bar" />
               <div className="stat-val">3</div>
-              <div className="stat-lbl">TERRAINS</div>
-              <div className="stat-sub">Onshore urban, swamp Niger Delta &amp; offshore marine</div>
+              <div className="stat-lbl">TRIPARTITE DIVISIONS</div>
+              <div className="stat-sub">Rojel Engineers (ROENG), Manufacturing (ROM) &amp; Supplies (ROS)</div>
             </div>
             <div className="stat-tile">
               <div className="stat-bar" />
-              <div className="stat-val">EPC</div>
-              <div className="stat-lbl">TURNKEY SCOPE</div>
-              <div className="stat-sub">Civil design, steel fabrication, construction &amp; O&amp;M</div>
+              <div className="stat-val">{content.offices.length}</div>
+              <div className="stat-lbl">REGIONAL HUBS</div>
+              <div className="stat-sub">Enugu Head Office, Port Harcourt &amp; Abuja — Onshore, Swamp &amp; Offshore</div>
             </div>
           </div>
         </div>
