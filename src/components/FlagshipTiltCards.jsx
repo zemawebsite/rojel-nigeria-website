@@ -122,7 +122,12 @@ export default function FlagshipTiltCards({ onSelectDiscipline }) {
                       src={card.imageUrl}
                       alt={card.title}
                       loading="lazy"
-                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        objectPosition: card.imagePosition || 'center center',
+                      }}
                     />
                   ) : (
                     <EngineeringCadSvg type={card.cadType} />
