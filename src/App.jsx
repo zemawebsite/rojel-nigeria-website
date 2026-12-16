@@ -5,6 +5,7 @@ import Lenis from 'lenis';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
 import MarqueeRibbon from './components/MarqueeRibbon';
+import VisionMissionStorySection from './components/VisionMissionStorySection';
 import FlagshipTiltCards from './components/FlagshipTiltCards';
 import ImpactMetricsBand from './components/ImpactMetricsBand';
 import PinnedProjectReel from './components/PinnedProjectReel';
@@ -141,6 +142,7 @@ function LandingPage({ onOpenAdmin, onOpenGallery, onOpenConsultation }) {
       <main>
         <HeroSection onNavigate={scrollToSection} onOpenConsultation={onOpenConsultation} />
         <MarqueeRibbon items={content.marqueeDark} variant="dark" />
+        <VisionMissionStorySection />
         <FlagshipTiltCards onSelectDiscipline={handleSelectDiscipline} />
         <ImpactMetricsBand />
         <PinnedProjectReel
