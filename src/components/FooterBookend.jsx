@@ -7,7 +7,7 @@ import { useSiteContent } from '../context/SiteContentContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function FooterBookend({ onNavigate, onOpenAdmin }) {
+export default function FooterBookend({ onNavigate, onOpenAdmin, onOpenConsultation }) {
   const { content } = useSiteContent();
   const { company, leadership } = content;
   const footRef = useRef(null);
@@ -67,16 +67,14 @@ export default function FooterBookend({ onNavigate, onOpenAdmin }) {
             </h2>
 
             <div className="foot-pills">
-              <a
-                href="#brief"
+              <button
+                type="button"
                 className="foot-pill"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate?.('#brief');
-                }}
+                style={{ cursor: 'pointer' }}
+                onClick={() => onOpenConsultation?.()}
               >
-                Request Proposal
-              </a>
+                Book Consultation
+              </button>
               <a
                 href="#competences"
                 className="foot-pill"

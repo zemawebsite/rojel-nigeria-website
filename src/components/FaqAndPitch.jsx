@@ -2,7 +2,7 @@ import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useSiteContent } from '../context/SiteContentContext';
 
-export default function FaqAndPitch({ onNavigate }) {
+export default function FaqAndPitch({ onNavigate, onOpenConsultation }) {
   const { content } = useSiteContent();
   return (
     <section id="faq" className="section section-bordered bg-steel">
@@ -29,16 +29,13 @@ export default function FaqAndPitch({ onNavigate }) {
               infrastructure, oilfield pads, marine dredging, and structural steel on schedule.
             </p>
           </div>
-          <a
-            href="#brief"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate?.('#brief');
-            }}
+          <button
+            type="button"
+            onClick={() => onOpenConsultation?.()}
             className="btn btn-dark"
           >
             Request Consultation <ArrowRight size={16} />
-          </a>
+          </button>
         </aside>
 
         {/* Sticky-Intro FAQ Grid (DevFest 0.8fr | 1.2fr!) */}

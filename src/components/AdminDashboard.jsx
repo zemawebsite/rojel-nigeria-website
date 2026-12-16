@@ -39,7 +39,6 @@ import { RojelLogo } from './RojelArtwork';
 import SiteTour from './SiteTour';
 import { AdminAccountsTab, EmailTemplatesTab } from './AdminAccountsAndEmails';
 import AdminGalleryTab from './AdminGalleryTab';
-import AdminNewsletterTab from './AdminNewsletterTab';
 import AdminPwaControls from './AdminPwaControls';
 
 const ADMIN_TOUR_STEPS = [
@@ -94,7 +93,6 @@ const TABS = [
   { id: 'people', label: 'Leadership & Offices', icon: Users },
   { id: 'faqs', label: 'Technical FAQs', icon: HelpCircle },
   { id: 'inquiries', label: 'Project Brief Inbox', icon: Inbox },
-  { id: 'newsletter', label: 'Newsletter', icon: Bell },
   { id: 'admins', label: 'Admin Accounts', icon: ShieldCheck },
   { id: 'emails', label: 'Emails & Templates', icon: Mail },
   { id: 'modules', label: 'Planned Modules', icon: Sliders },
@@ -1901,9 +1899,6 @@ export default function AdminDashboard({ onExitAdmin }) {
               ))}
             </div>
           )}
-
-          {/* ---------------- 7A. NEWSLETTER BROADCAST ---------------- */}
-          {activeTab === 'newsletter' && <AdminNewsletterTab accessToken={adminUser.accessToken} />}
 
           {/* ---------------- 7B. ADMIN ACCOUNTS ---------------- */}
           {activeTab === 'admins' && <AdminAccountsTab accessToken={adminUser.accessToken} />}

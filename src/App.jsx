@@ -11,7 +11,6 @@ import ImpactMetricsBand from './components/ImpactMetricsBand';
 import PinnedProjectReel from './components/PinnedProjectReel';
 import CompetencesSection from './components/CompetencesSection';
 import LeadershipAndRoadmap from './components/LeadershipAndRoadmap';
-import NewsletterSection from './components/NewsletterSection';
 import RegionalOffices from './components/RegionalOffices';
 import FaqAndPitch from './components/FaqAndPitch';
 import FooterBookend from './components/FooterBookend';
@@ -53,12 +52,6 @@ const PUBLIC_TOUR_STEPS = [
     selector: '#offices',
     title: 'Regional Offices',
     description: 'Find our Enugu Head Office, Port Harcourt, and Abuja hubs with one-tap maps.',
-  },
-  {
-    id: 'brief',
-    selector: '#brief',
-    title: 'Rojel Newsletter',
-    description: 'Subscribe for major project completions and official company dispatches.',
   },
 ];
 
@@ -154,11 +147,14 @@ function LandingPage({ onOpenAdmin, onOpenGallery, onOpenConsultation }) {
         <CompetencesSection onSelectCompetence={(comp) => handleSelectDiscipline(comp)} />
         <MarqueeRibbon items={content.marqueeGold} variant="gold" />
         <LeadershipAndRoadmap />
-        <NewsletterSection onOpenConsultation={onOpenConsultation} />
         <RegionalOffices />
-        <FaqAndPitch onNavigate={scrollToSection} />
+        <FaqAndPitch onNavigate={scrollToSection} onOpenConsultation={onOpenConsultation} />
       </main>
-      <FooterBookend onNavigate={scrollToSection} onOpenAdmin={onOpenAdmin} />
+      <FooterBookend
+        onNavigate={scrollToSection}
+        onOpenAdmin={onOpenAdmin}
+        onOpenConsultation={onOpenConsultation}
+      />
       <SiteTour
         steps={PUBLIC_TOUR_STEPS}
         storageKey="rojel_public_tour_seen_v1"

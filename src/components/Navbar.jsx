@@ -6,6 +6,7 @@ import { COMPANY } from '../data/rojelData';
 const NAV_ITEMS = [
   { label: 'Mission & Vision', href: '#vision-mission' },
   { label: 'Services', href: '#flagship' },
+  { label: 'Mission & Vision', href: '#vision-mission' },
   { label: 'Projects', href: '#reel' },
   { label: '17 Competences', href: '#competences' },
   { label: 'Leadership', href: '#leadership' },
