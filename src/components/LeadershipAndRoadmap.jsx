@@ -125,7 +125,7 @@ export default function LeadershipAndRoadmap() {
 
         {/* Part A1.5: Vision & Mission Cards (Derived from Official Rojel Profile) */}
         {content.visionMission && (
-          <div style={{ marginTop: 48 }}>
+          <div id="vision-mission" style={{ marginTop: 48, scrollMarginTop: 110 }}>
             <div className="split-head" style={{ marginBottom: 24 }}>
               <div>
                 <span className="mono-tag" style={{ marginBottom: 14, background: '#F5C400' }}>
