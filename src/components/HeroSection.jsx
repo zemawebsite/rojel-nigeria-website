@@ -8,10 +8,8 @@ import { useSiteContent } from '../context/SiteContentContext';
 gsap.registerPlugin(ScrollTrigger);
 
 const MOBILE_ENGINEERING_BADGES = [
-  { id: 'b0', text: 'EST. 1992', bg: '#F5C400', fg: '#1E1E1E' },
-  { id: 'b1', text: 'ROENG • ROM • ROS', bg: '#1E1E1E', fg: '#F5C400' },
-  { id: 'b2', text: '#17-COMPETENCES', bg: '#FFE7A5', fg: '#1E1E1E' },
-  { id: 'b3', text: 'STRUCTURAL STEEL', bg: '#EEF0F4', fg: '#1E1E1E' },
+  { id: 'b2', text: '#17-COMPETENCES', bg: '#F5C400', fg: '#1E1E1E' },
+  { id: 'b3', text: 'STRUCTURAL STEEL', bg: '#FFE7A5', fg: '#1E1E1E' },
   { id: 'b4', text: 'ONSHORE • SWAMP', bg: '#FFFFFF', fg: '#1E1E1E' },
 ];
 

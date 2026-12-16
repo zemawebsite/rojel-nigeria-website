@@ -1901,8 +1901,11 @@ dialog.neo-lightbox::backdrop {
     display: inline-flex;
   }
   .hero {
-    padding: 112px 0 60px;
+    padding: 96px 0 72px;
     min-height: auto;
+  }
+  .hero-core {
+    gap: 14px;
   }
   .hero-brand-row {
     gap: 18px;
