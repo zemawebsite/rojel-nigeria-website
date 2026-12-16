@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Bell, BellRing, CheckCircle2, Download, Smartphone } from 'lucide-react';
-import {
-  savePushSubscriptionApi,
-  sendTestPushApi,
-} from '../lib/dataService';
+import { savePushSubscriptionApi } from '../lib/dataService';
+
+const INSTALLED_STORAGE_KEY = 'rojel_admin_app_installed_v1';
 
 const VAPID_PUBLIC_KEY =
   'BAqt22b2WsdF1u04MpnKznzu-Ekzqf5VQhB_sPFUTPWtU1oadUu2RSWITjOjsgYZzeoVoEwRVUtfCkzt0qFjcG0';
@@ -21,8 +20,18 @@ function urlBase64ToUint8Array(base64String) {
 
 export default function AdminPwaControls({ accessToken }) {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
-  const [isInstalled, setIsInstalled] = useState(false);
-  const [pushState, setPushState] = useState('idle'); // idle | enabled | denied | unsupported | busy
+  const [isInstalled, setIsInstalled] = useState(() => {
+    try {
+      return (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true ||
+        localStorage.getItem(INSTALLED_STORAGE_KEY) === '1'
+      );
+    } catch {
+      return false;
+    }
+  });
+  const [pushState, setPushState] = useState('checking'); // checking | idle | enabled | denied | unsupported | busy
   const [statusMsg, setStatusMsg] = useState('');
 
   // 1. Dynamically inject Admin-ONLY PWA manifest + register Service Worker
@@ -54,16 +63,32 @@ export default function AdminPwaControls({ accessToken }) {
       window.navigator.standalone === true
     ) {
       setIsInstalled(true);
+      try {
+        localStorage.setItem(INSTALLED_STORAGE_KEY, '1');
+      } catch {
+        // ignore storage errors
+      }
     }
 
-    // Listen for browser install prompt
+    // Listen for browser install prompt (if browser offers install, app is not installed)
     const onBeforeInstall = (e) => {
       e.preventDefault();
       setDeferredPrompt(e);
+      setIsInstalled(false);
+      try {
+        localStorage.removeItem(INSTALLED_STORAGE_KEY);
+      } catch {
+        // ignore storage errors
+      }
     };
     const onAppInstalled = () => {
       setIsInstalled(true);
       setDeferredPrompt(null);
+      try {
+        localStorage.setItem(INSTALLED_STORAGE_KEY, '1');
+      } catch {
+        // ignore storage errors
+      }
     };
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
     window.addEventListener('appinstalled', onAppInstalled);
@@ -84,9 +109,13 @@ export default function AdminPwaControls({ accessToken }) {
             }
           } else if (Notification.permission === 'denied') {
             setPushState('denied');
+          } else {
+            setPushState('idle');
           }
         })
-        .catch(() => {});
+        .catch(() => {
+          setPushState('idle');
+        });
     }
 
     return () => {
@@ -106,6 +135,11 @@ export default function AdminPwaControls({ accessToken }) {
     if (outcome === 'accepted') {
       setIsInstalled(true);
       setDeferredPrompt(null);
+      try {
+        localStorage.setItem(INSTALLED_STORAGE_KEY, '1');
+      } catch {
+        // ignore storage errors
+      }
       setStatusMsg('Rojel Admin App installed!');
     }
   };
@@ -146,15 +180,11 @@ export default function AdminPwaControls({ accessToken }) {
     }
   };
 
-  const handleTestPush = async () => {
-    setStatusMsg('');
-    try {
-      await sendTestPushApi(accessToken);
-      setStatusMsg('Test push sent! Your device should chime in a moment.');
-    } catch (err) {
-      setStatusMsg(err.message || 'Could not send test notification.');
-    }
-  };
+  // Smart auto-hide: once BOTH the Admin App is installed AND background alerts are active
+  // (or while checking initial status to prevent flicker), keep the dashboard completely clean.
+  if (pushState === 'checking' || (isInstalled && pushState === 'enabled')) {
+    return null;
+  }
 
   return (
     <div className="admin-card" style={{ background: '#FFF6D8', gap: 12 }}>
@@ -188,14 +218,9 @@ export default function AdminPwaControls({ accessToken }) {
           )}
 
           {pushState === 'enabled' ? (
-            <>
-              <span className="mono-tag" style={{ background: '#10B981', color: '#FFFFFF' }}>
-                <BellRing size={12} /> ALERTS ACTIVE
-              </span>
-              <button type="button" className="btn btn-gold btn-sm" onClick={handleTestPush}>
-                <Bell size={13} /> Test Notification
-              </button>
-            </>
+            <span className="mono-tag" style={{ background: '#10B981', color: '#FFFFFF' }}>
+              <BellRing size={12} /> ALERTS ACTIVE
+            </span>
           ) : pushState === 'denied' ? (
             <span className="mono-tag" style={{ background: '#FEE2E2', color: '#991B1B' }}>
               NOTIFICATIONS BLOCKED IN BROWSER
