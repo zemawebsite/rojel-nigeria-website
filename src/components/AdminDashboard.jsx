@@ -48,7 +48,7 @@ const ADMIN_TOUR_STEPS = [
     selector: '[data-tour="admin-tab-overview"]',
     title: 'Welcome to Rojel Admin Portal',
     description:
-      'Monitor your live counts of competences, portfolio projects, regional offices, and incoming client tender briefs from one control center.',
+      'Monitor your live counts of competences, portfolio projects, regional offices, and incoming client consultations from one control center.',
   },
   {
     id: 'admin-company',
@@ -78,9 +78,9 @@ const ADMIN_TOUR_STEPS = [
     id: 'admin-inquiries',
     tab: 'inquiries',
     selector: '[data-tour="admin-tab-inquiries"]',
-    title: 'Project Brief Inbox',
+    title: 'Consultations',
     description:
-      'Every client quote and physical consultation submitted on the public website lands here automatically so your team can review briefs and update their status.',
+      'Every physical consultation and appointment booked on the public website lands here automatically so your team can review requests and update their status.',
   },
 ];
 
@@ -92,7 +92,7 @@ const TABS = [
   { id: 'gallery', label: 'Past Projects Gallery', icon: Images },
   { id: 'people', label: 'Leadership & Offices', icon: Users },
   { id: 'faqs', label: 'Technical FAQs', icon: HelpCircle },
-  { id: 'inquiries', label: 'Project Brief Inbox', icon: Inbox },
+  { id: 'inquiries', label: 'Consultations', icon: Inbox },
   { id: 'admins', label: 'Admin Accounts', icon: ShieldCheck },
   { id: 'emails', label: 'Emails & Templates', icon: Mail },
   { id: 'modules', label: 'Planned Modules', icon: Sliders },
@@ -410,7 +410,7 @@ export default function AdminDashboard({ onExitAdmin }) {
             </h1>
             <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
               Sign in to edit site content, manage projects &amp; competences, and review incoming
-              tender briefs.
+              consultations.
             </p>
           </div>
 
@@ -1839,11 +1839,11 @@ export default function AdminDashboard({ onExitAdmin }) {
           {activeTab === 'inquiries' && (
             <div className="admin-card">
               <h2 style={{ fontFamily: 'var(--font-display)', margin: 0, fontSize: 24 }}>
-                Incoming Project Briefs &amp; Tender Inquiries ({inquiries.length})
+                Consultations ({inquiries.length})
               </h2>
               <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
-                Submissions from the landing page’s Project Brief Builder appear here automatically
-                and are stored securely in the live database.
+                Consultation bookings and appointment requests from the website appear here
+                automatically so your team can review details and update their status.
               </p>
 
               {inquiries.map((inq) => (
