@@ -10,6 +10,7 @@ import {
   REGIONAL_OFFICES,
   SERVICE_PILLARS,
   TRIPARTITE_DIVISIONS,
+  VISION_MISSION,
 } from '../data/rojelData';
 import { PAST_PROJECTS_GALLERY } from '../data/galleryData';
 
@@ -67,6 +68,7 @@ export function getDefaultSiteContent() {
       'Built to Endure',
     ],
     leadership: COMPANY.leadership,
+    visionMission: VISION_MISSION,
     mdIntroduction: MD_INTRODUCTION,
     tripartiteDivisions: TRIPARTITE_DIVISIONS,
     flagshipCards: FLAGSHIP_TERRAIN_CARDS,
@@ -133,6 +135,18 @@ function mergeWithDefaults(remote) {
     company: {
       ...defaults.company,
       ...(remote.company || {}),
+    },
+    visionMission: {
+      ...defaults.visionMission,
+      ...(remote.visionMission || {}),
+      mission: {
+        ...defaults.visionMission.mission,
+        ...(remote.visionMission?.mission || {}),
+      },
+      vision: {
+        ...defaults.visionMission.vision,
+        ...(remote.visionMission?.vision || {}),
+      },
     },
     mdIntroduction: {
       ...defaults.mdIntroduction,

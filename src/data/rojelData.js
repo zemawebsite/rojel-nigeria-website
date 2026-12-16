@@ -410,6 +410,30 @@ export const TRIPARTITE_DIVISIONS = [
   },
 ];
 
+export const VISION_MISSION = {
+  eyebrow: 'CORPORATE PURPOSE // VISION & MISSION',
+  mission: {
+    code: '01 // OUR MISSION',
+    title: 'Quality Delivery, Safely & Expeditiously',
+    body: 'To provide quality engineering, manufacturing, and technical supply services to State and Federal Governments, multinational oil prospecting companies, private firms, and individuals efficiently and expeditiously—solving complex engineering challenges through appropriate modern technological methods while strictly upholding safe working procedures for our personnel, work environment, and ecosystem protection.',
+    highlights: [
+      'Efficient & expeditious quality delivery',
+      'Appropriate & SAFE modern technological methods',
+      'Personnel safety, work-environment & ecosystem protection',
+    ],
+  },
+  vision: {
+    code: '02 // OUR VISION',
+    title: 'Nigeria’s Benchmark Indigenous Engineering Group',
+    body: 'To stand as Nigeria’s premier indigenous engineering, manufacturing, and merchandising organization—empowering our qualified engineers through continuous refresher courses in safe modern innovations, sustaining nationwide board representation and cordial host-community relationships, and delivering enduring infrastructure across Civil, Roads, Building, Mechanical, Electrical, and Oil & Gas sectors.',
+    highlights: [
+      'Continuous engineer refresher training in safe innovations',
+      'Nationwide Board & cordial host-community partnerships',
+      'Unified tripartite strength across ROENG, ROM & ROS',
+    ],
+  },
+};
+
 export const MD_INTRODUCTION = {
   eyebrow: 'CORPORATE INTRODUCTION // ESTABLISHED 1992',
   heading: 'Over three decades of indigenous engineering excellence.',

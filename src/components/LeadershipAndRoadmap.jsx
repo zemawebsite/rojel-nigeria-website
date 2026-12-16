@@ -123,6 +123,60 @@ export default function LeadershipAndRoadmap() {
           </div>
         </div>
 
+        {/* Part A1.5: Vision & Mission Cards (Derived from Official Rojel Profile) */}
+        {content.visionMission && (
+          <div style={{ marginTop: 48 }}>
+            <div className="split-head" style={{ marginBottom: 24 }}>
+              <div>
+                <span className="mono-tag" style={{ marginBottom: 14, background: '#F5C400' }}>
+                  <span className="dot" /> {content.visionMission.eyebrow}
+                </span>
+                <h2 className="flex-head">
+                  Our Vision
+                  <br />
+                  &amp; Mission.
+                </h2>
+              </div>
+              <p className="lede">
+                Guided by safe modern engineering methods, continuous technical refresher training,
+                and lasting partnerships with our clients and host communities nationwide.
+              </p>
+            </div>
+
+            <div className="vm-grid">
+              <article className="vm-card is-mission">
+                <span className="mono-tag is-dark">{content.visionMission.mission.code}</span>
+                <h3 className="vm-title">{content.visionMission.mission.title}</h3>
+                <p className="vm-body">{content.visionMission.mission.body}</p>
+                <ul className="tripartite-list">
+                  {(content.visionMission.mission.highlights || []).map((item, idx) => (
+                    <li key={idx}>
+                      <span className="tripartite-bullet" aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+
+              <article className="vm-card is-vision">
+                <span className="mono-tag" style={{ background: '#F5C400' }}>
+                  {content.visionMission.vision.code}
+                </span>
+                <h3 className="vm-title">{content.visionMission.vision.title}</h3>
+                <p className="vm-body">{content.visionMission.vision.body}</p>
+                <ul className="tripartite-list">
+                  {(content.visionMission.vision.highlights || []).map((item, idx) => (
+                    <li key={idx}>
+                      <span className="tripartite-bullet" aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            </div>
+          </div>
+        )}
+
         {/* Part A2: Official Managing Director's Corporate Introduction */}
         {content.mdIntroduction && (
           <div className="md-intro-card" style={{ marginTop: 48 }}>
