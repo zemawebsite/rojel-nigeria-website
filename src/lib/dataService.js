@@ -126,12 +126,46 @@ export function getDefaultInquiries() {
   ];
 }
 
+function normalizeAssetUrl(url) {
+  if (!url || typeof url !== 'string') return url;
+  // Leave absolute external URLs (e.g., Supabase Storage uploads) and data URIs untouched
+  if (/^(https?:|data:|blob:)/i.test(url)) return url;
+  const base = import.meta.env.BASE_URL || '/';
+  // Strip any legacy GitHub Pages prefix or leading slash, then prepend the active BASE_URL
+  const cleaned = url.replace(/^\/rojel-nigeria-website\//i, '').replace(/^\/+/, '');
+  return `${base}${cleaned}`;
+}
+
+function normalizeImageList(items) {
+  if (!Array.isArray(items)) return items;
+  return items.map((item) =>
+    item && typeof item === 'object' && item.imageUrl
+      ? { ...item, imageUrl: normalizeAssetUrl(item.imageUrl) }
+      : item
+  );
+}
+
 function mergeWithDefaults(remote) {
   const defaults = getDefaultSiteContent();
   if (!remote || typeof remote !== 'object') return defaults;
   return {
     ...defaults,
     ...remote,
+    flagshipCards: normalizeImageList(
+      Array.isArray(remote.flagshipCards) && remote.flagshipCards.length > 0
+        ? remote.flagshipCards
+        : defaults.flagshipCards
+    ),
+    projects: normalizeImageList(
+      Array.isArray(remote.projects) && remote.projects.length > 0
+        ? remote.projects
+        : defaults.projects
+    ),
+    gallery: normalizeImageList(
+      Array.isArray(remote.gallery) && remote.gallery.length > 0
+        ? remote.gallery
+        : defaults.gallery
+    ),
     company: {
       ...defaults.company,
       ...(remote.company || {}),
