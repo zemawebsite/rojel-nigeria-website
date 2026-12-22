@@ -26,8 +26,8 @@ import {
   Plus,
   RotateCcw,
   Save,
+  Send,
   ShieldCheck,
-  Sliders,
   Trash2,
   Upload,
   Users,
@@ -94,41 +94,7 @@ const TABS = [
   { id: 'faqs', label: 'Technical FAQs', icon: HelpCircle },
   { id: 'inquiries', label: 'Consultations', icon: Inbox },
   { id: 'admins', label: 'Admin Accounts', icon: ShieldCheck },
-  { id: 'emails', label: 'Emails & Templates', icon: Mail },
-  { id: 'modules', label: 'Planned Modules', icon: Sliders },
-];
-
-const PLANNED_MODULES = [
-  {
-    key: 'enableClientPortalModule',
-    title: 'Client Portal & Milestone Tracker',
-    desc: 'Let government ministries and energy clients sign in securely to view live construction milestones, site logs, and progress percentages.',
-    stack: 'CLIENT ACCESS',
-  },
-  {
-    key: 'enableEquipmentFleetModule',
-    title: 'Heavy Equipment & Plant Fleet Manager',
-    desc: 'Showcase Rojel’s owned earthmoving, piling, dredging, and crane machinery availability for tender pre-qualification.',
-    stack: 'FLEET MANAGER',
-  },
-  {
-    key: 'enableDocumentVaultModule',
-    title: 'Tender & Certification Vault (PDFs)',
-    desc: 'Upload and manage downloadable Capability Statements, COREN/NSE registrations, HSE policies, and tax clearances.',
-    stack: 'DOCUMENT VAULT',
-  },
-  {
-    key: 'enableCareersModule',
-    title: 'Careers & Site Mobilization Board',
-    desc: 'Post open civil, structural steel, HSE, and site supervisor roles and accept CV applications.',
-    stack: 'RECRUITMENT',
-  },
-  {
-    key: 'enableNewsBlogModule',
-    title: 'Site Progress News & Press Releases',
-    desc: 'Publish project commissioning announcements, road/bridge milestones, and corporate press updates.',
-    stack: 'NEWS & UPDATES',
-  },
+  { id: 'emails', label: 'Sent Emails', icon: Mail },
 ];
 
 export default function AdminDashboard({ onExitAdmin }) {
@@ -140,12 +106,20 @@ export default function AdminDashboard({ onExitAdmin }) {
     backendStatus,
     persistContent,
     setInquiryStatus,
+    removeInquiry,
+    replyToInquiry,
     loginAdmin,
     verifyOtp,
     resendOtp,
     logoutAdmin,
     resetToDefaults,
   } = useSiteContent();
+
+  const [replyOpenId, setReplyOpenId] = useState(null);
+  const [replyDrafts, setReplyDrafts] = useState({});
+  const [replyBusyId, setReplyBusyId] = useState(null);
+  const [replyNotice, setReplyNotice] = useState({});
+  const [deleteBusyId, setDeleteBusyId] = useState(null);
 
   const [activeTab, setActiveTab] = useState('overview');
   const [loginEmail, setLoginEmail] = useState('admin@rojelnigeria.com');
@@ -1846,101 +1820,214 @@ export default function AdminDashboard({ onExitAdmin }) {
                 automatically so your team can review details and update their status.
               </p>
 
-              {inquiries.map((inq) => (
-                <div key={inq.id} className="admin-row-item" style={{ flexWrap: 'wrap' }}>
-                  <div style={{ flex: '1 1 360px' }}>
-                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
-                      <span
-                        className="mono-tag"
-                        style={{
-                          padding: '3px 9px',
-                          fontSize: 10,
-                          background:
-                            inq.status === 'New'
-                              ? '#F5C400'
-                              : inq.status === 'Proposal Sent'
-                                ? '#10B981'
-                                : '#EEF0F4',
-                          color: inq.status === 'Proposal Sent' ? '#FFFFFF' : '#1E1E1E',
-                        }}
-                      >
-                        {inq.status}
-                      </span>
-                      <span className="mono-tag is-paper" style={{ padding: '3px 9px', fontSize: 10 }}>
-                        {inq.terrain} • {inq.hub}
-                      </span>
-                    </div>
-                    <div style={{ fontWeight: 800, fontSize: 17 }}>
-                      {inq.name} {inq.org ? `— ${inq.org}` : ''}
-                    </div>
-                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, marginTop: 2 }}>
-                      {inq.discipline} {inq.contact ? `• ${inq.contact}` : ''}
-                    </div>
-                    {inq.notes && (
-                      <p style={{ margin: '8px 0 0', fontSize: 14, color: 'var(--muted)' }}>{inq.notes}</p>
-                    )}
-                  </div>
+              {inquiries.length === 0 ? (
+                <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
+                  No consultations yet. New bookings from the website will appear here automatically.
+                </p>
+              ) : (
+                inquiries.map((inq) => {
+                  const emailMatch = String(inq.contact || '').match(
+                    /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i
+                  );
+                  const clientEmail = emailMatch ? emailMatch[0] : '';
+                  const isReplyOpen = replyOpenId === inq.id;
+                  const feedback = replyNotice[inq.id];
 
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 168 }}>
-                    <select
-                      className="neo-select"
-                      style={{ padding: '8px 12px', fontSize: 13 }}
-                      value={inq.status}
-                      onChange={(e) => setInquiryStatus(inq.id, e.target.value)}
-                      aria-label={`Status for ${inq.name}`}
+                  return (
+                    <div
+                      key={inq.id}
+                      className="admin-row-item"
+                      style={{ flexDirection: 'column', alignItems: 'stretch', gap: 14 }}
                     >
-                      <option value="New">New</option>
-                      <option value="Reviewing">Reviewing</option>
-                      <option value="Proposal Sent">Proposal Sent</option>
-                      <option value="Archived">Archived</option>
-                    </select>
-                  </div>
-                </div>
-              ))}
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                        <div style={{ flex: '1 1 340px' }}>
+                          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
+                            <span
+                              className="mono-tag"
+                              style={{
+                                padding: '3px 9px',
+                                fontSize: 10,
+                                background:
+                                  inq.status === 'New'
+                                    ? '#F5C400'
+                                    : inq.status === 'Proposal Sent'
+                                      ? '#10B981'
+                                      : '#EEF0F4',
+                                color: inq.status === 'Proposal Sent' ? '#FFFFFF' : '#1E1E1E',
+                              }}
+                            >
+                              {inq.status}
+                            </span>
+                            <span className="mono-tag is-paper" style={{ padding: '3px 9px', fontSize: 10 }}>
+                              {inq.terrain} • {inq.hub}
+                            </span>
+                          </div>
+                          <div style={{ fontWeight: 800, fontSize: 17 }}>
+                            {inq.name} {inq.org ? `— ${inq.org}` : ''}
+                          </div>
+                          <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, marginTop: 2 }}>
+                            {inq.discipline} {inq.contact ? `• ${inq.contact}` : ''}
+                          </div>
+                          {inq.notes && (
+                            <p style={{ margin: '8px 0 0', fontSize: 14, color: 'var(--muted)' }}>{inq.notes}</p>
+                          )}
+                        </div>
+
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 180 }}>
+                          <select
+                            className="neo-select"
+                            style={{ padding: '8px 12px', fontSize: 13 }}
+                            value={inq.status}
+                            onChange={(e) => setInquiryStatus(inq.id, e.target.value)}
+                            aria-label={`Status for ${inq.name}`}
+                          >
+                            <option value="New">New</option>
+                            <option value="Reviewing">Reviewing</option>
+                            <option value="Proposal Sent">Proposal Sent</option>
+                            <option value="Archived">Archived</option>
+                          </select>
+
+                          <div style={{ display: 'flex', gap: 8 }}>
+                            <button
+                              type="button"
+                              className={`btn btn-sm ${isReplyOpen ? 'btn-dark' : 'btn-gold'}`}
+                              style={{ flex: 1, justifyContent: 'center' }}
+                              onClick={() => setReplyOpenId(isReplyOpen ? null : inq.id)}
+                              disabled={!clientEmail}
+                              title={clientEmail ? `Reply to ${clientEmail}` : 'No email address provided'}
+                            >
+                              <Mail size={13} /> {isReplyOpen ? 'Close' : 'Reply'}
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-sm"
+                              style={{ color: '#B91C1C', borderColor: '#B91C1C' }}
+                              disabled={deleteBusyId === inq.id}
+                              onClick={async () => {
+                                if (!window.confirm(`Delete consultation from ${inq.name}?`)) return;
+                                setDeleteBusyId(inq.id);
+                                try {
+                                  await removeInquiry(inq.id);
+                                } catch (err) {
+                                  setReplyNotice((prev) => ({
+                                    ...prev,
+                                    [inq.id]: { type: 'err', text: err.message || 'Could not delete.' },
+                                  }));
+                                } finally {
+                                  setDeleteBusyId(null);
+                                }
+                              }}
+                              aria-label={`Delete consultation from ${inq.name}`}
+                            >
+                              <Trash2 size={13} /> {deleteBusyId === inq.id ? '...' : 'Delete'}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      {feedback && (
+                        <div
+                          style={{
+                            fontSize: 13,
+                            fontWeight: 700,
+                            color: feedback.type === 'ok' ? '#047857' : '#B91C1C',
+                          }}
+                        >
+                          {feedback.type === 'ok' && (
+                            <CheckCircle2 size={14} style={{ verticalAlign: 'middle', marginRight: 6 }} />
+                          )}
+                          {feedback.text}
+                        </div>
+                      )}
+
+                      {isReplyOpen && clientEmail && (
+                        <form
+                          style={{
+                            background: '#FFFBEF',
+                            border: '2.5px solid #1E1E1E',
+                            borderRadius: 14,
+                            padding: 14,
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: 10,
+                          }}
+                          onSubmit={async (e) => {
+                            e.preventDefault();
+                            const msg = String(replyDrafts[inq.id] || '').trim();
+                            if (!msg) return;
+                            setReplyBusyId(inq.id);
+                            setReplyNotice((prev) => ({ ...prev, [inq.id]: null }));
+                            try {
+                              await replyToInquiry(inq.id, {
+                                message: msg,
+                                subject: `Re: Consultation Request (${inq.discipline}) — Rojel Nigeria Limited`,
+                              });
+                              setReplyDrafts((prev) => ({ ...prev, [inq.id]: '' }));
+                              setReplyOpenId(null);
+                              setReplyNotice((prev) => ({
+                                ...prev,
+                                [inq.id]: {
+                                  type: 'ok',
+                                  text: `Reply email sent directly to ${clientEmail}!`,
+                                },
+                              }));
+                            } catch (err) {
+                              setReplyNotice((prev) => ({
+                                ...prev,
+                                [inq.id]: {
+                                  type: 'err',
+                                  text: err.message || 'Could not send reply email.',
+                                },
+                              }));
+                            } finally {
+                              setReplyBusyId(null);
+                            }
+                          }}
+                        >
+                          <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, fontWeight: 700 }}>
+                            REPLYING DIRECTLY TO: <span style={{ color: '#047857' }}>{clientEmail}</span>
+                          </div>
+                          <textarea
+                            className="neo-textarea"
+                            rows={3}
+                            placeholder={`Write your reply to ${inq.name}... (lands directly in their inbox)`}
+                            value={replyDrafts[inq.id] || ''}
+                            onChange={(e) =>
+                              setReplyDrafts((prev) => ({ ...prev, [inq.id]: e.target.value }))
+                            }
+                            required
+                          />
+                          <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                            <button
+                              type="button"
+                              className="btn btn-sm"
+                              onClick={() => setReplyOpenId(null)}
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              type="submit"
+                              className="btn btn-dark btn-sm"
+                              disabled={replyBusyId === inq.id}
+                            >
+                              <Send size={13} />{' '}
+                              {replyBusyId === inq.id ? 'Sending...' : 'Send Reply Email'}
+                            </button>
+                          </div>
+                        </form>
+                      )}
+                    </div>
+                  );
+                })
+              )}
             </div>
           )}
 
           {/* ---------------- 7B. ADMIN ACCOUNTS ---------------- */}
           {activeTab === 'admins' && <AdminAccountsTab accessToken={adminUser.accessToken} />}
 
-          {/* ---------------- 7C. EMAILS & TEMPLATES ---------------- */}
+          {/* ---------------- 7C. SENT EMAILS ---------------- */}
           {activeTab === 'emails' && <EmailTemplatesTab accessToken={adminUser.accessToken} />}
-
-          {/* ---------------- 8. PLANNED / UNCONFIRMED MODULES ---------------- */}
-          {activeTab === 'modules' && (
-            <div className="admin-card">
-              <h2 style={{ fontFamily: 'var(--font-display)', margin: 0, fontSize: 24 }}>
-                Modular Feature Flags &amp; Unconfirmed Roadmap
-              </h2>
-              <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
-                Toggle upcoming admin modules as requirements are confirmed. Each slot is ready to
-                activate without refactoring the website.
-              </p>
-
-              {PLANNED_MODULES.map((mod) => {
-                const isOn = Boolean(content.featureFlags?.[mod.key]);
-                return (
-                  <div key={mod.key} className="admin-row-item">
-                    <div>
-                      <span className="mono-tag is-paper" style={{ padding: '3px 8px', fontSize: 10 }}>
-                        {mod.stack}
-                      </span>
-                      <div style={{ fontWeight: 800, fontSize: 16, marginTop: 6 }}>{mod.title}</div>
-                      <div style={{ fontSize: 13.5, color: 'var(--muted)', marginTop: 4 }}>{mod.desc}</div>
-                    </div>
-                    <div className="toggle-switch" onClick={() => toggleFlag(mod.key)}>
-                      <div className={`toggle-track ${isOn ? 'is-on' : ''}`}>
-                        <div className="toggle-knob" />
-                      </div>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700 }}>
-                        {isOn ? 'STAGED' : 'OFF'}
-                      </span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
         </main>
       </div>
 

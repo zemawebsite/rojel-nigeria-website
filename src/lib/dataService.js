@@ -429,6 +429,51 @@ export async function updateInquiryStatus(id, status, accessToken = null) {
   }
 }
 
+export async function replyToInquiryApi(id, { message, subject }, accessToken) {
+  if (!CLOUDFLARE_API_URL) throw new Error('Email service is not connected.');
+  const res = await fetch(`${CLOUDFLARE_API_URL}/api/inquiries/${encodeURIComponent(id)}/reply`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+    },
+    body: JSON.stringify({ message, subject }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Could not send reply email.');
+  return data;
+}
+
+export async function deleteInquiryApi(id, accessToken = null) {
+  try {
+    const current = JSON.parse(localStorage.getItem(STORAGE_KEY_INQUIRIES) || '[]');
+    const filtered = current.filter((it) => it.id !== id);
+    localStorage.setItem(STORAGE_KEY_INQUIRIES, JSON.stringify(filtered));
+  } catch {
+    // ignore
+  }
+
+  if (CLOUDFLARE_API_URL) {
+    const headers = accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
+    const res = await fetch(`${CLOUDFLARE_API_URL}/api/inquiries/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers,
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error || 'Could not delete consultation.');
+    }
+  }
+
+  if (supabase) {
+    try {
+      await supabase.from('project_inquiries').delete().eq('id', id);
+    } catch {
+      // ignore
+    }
+  }
+}
+
 export function resetLocalCms() {
   localStorage.removeItem(STORAGE_KEY_CONTENT);
   return getDefaultSiteContent();

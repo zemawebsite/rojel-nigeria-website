@@ -281,183 +281,78 @@ export function AdminAccountsTab({ accessToken }) {
 }
 
 export function EmailTemplatesTab({ accessToken }) {
-  const [selectedTpl, setSelectedTpl] = useState('otp');
-  const [testEmail, setTestEmail] = useState('');
-  const [sending, setSending] = useState(false);
-  const [sendMsg, setSendMsg] = useState('');
-  const [sendErr, setSendErr] = useState('');
   const [logs, setLogs] = useState([]);
-  const [emailConfigured, setEmailConfigured] = useState(false);
-
-  const preview = getTemplatePreview(selectedTpl);
+  const [loadingLogs, setLoadingLogs] = useState(true);
 
   const loadLogs = async () => {
-    const res = await fetchEmailLogsApi(accessToken);
-    setLogs(res.logs || []);
-    setEmailConfigured(res.emailConfigured);
+    setLoadingLogs(true);
+    try {
+      const res = await fetchEmailLogsApi(accessToken);
+      setLogs(res.logs || []);
+    } finally {
+      setLoadingLogs(false);
+    }
   };
 
   useEffect(() => {
     loadLogs();
   }, [accessToken]);
 
-  const handleSendTest = async (e) => {
-    e.preventDefault();
-    setSendMsg('');
-    setSendErr('');
-    setSending(true);
-    try {
-      const res = await sendTestEmailApi({ to: testEmail, template: selectedTpl }, accessToken);
-      setSendMsg(`Sent "${res.subject}" to ${testEmail}!`);
-      loadLogs();
-    } catch (err) {
-      setSendErr(err.message || 'Could not send test email.');
-      loadLogs();
-    } finally {
-      setSending(false);
-    }
-  };
-
   return (
-    <>
-      <form className="admin-card is-butter" onSubmit={handleSendTest}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-          <h2 style={{ fontFamily: 'var(--font-display)', margin: 0, fontSize: 22 }}>
-            <Mail size={20} style={{ verticalAlign: 'middle', marginRight: 8 }} />
-            Send Branded Test Email
-          </h2>
-          <span
-            className="mono-tag"
-            style={{
-              background: emailConfigured ? '#10B981' : '#FFE7A5',
-              color: emailConfigured ? '#FFFFFF' : '#1E1E1E',
-            }}
-          >
-            {emailConfigured ? '● LIVE MAIL DELIVERY ACTIVE' : '○ MAIL SENDER PENDING KEY'}
-          </span>
-        </div>
-
-        <div className="admin-form-grid">
-          <div className="neo-field">
-            <label htmlFor="te-to">Test Recipient Email</label>
-            <input
-              id="te-to"
-              type="email"
-              className="neo-input"
-              placeholder="you@example.com"
-              value={testEmail}
-              onChange={(e) => setTestEmail(e.target.value)}
-              required
-            />
-          </div>
-          <div className="neo-field">
-            <label htmlFor="te-tpl">Email Template</label>
-            <select
-              id="te-tpl"
-              className="neo-select"
-              value={selectedTpl}
-              onChange={(e) => setSelectedTpl(e.target.value)}
-            >
-              {TEMPLATE_OPTIONS.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.label}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        {sendErr && <div style={{ color: '#B91C1C', fontWeight: 700, fontSize: 13 }}>{sendErr}</div>}
-        {sendMsg && (
-          <div style={{ color: '#047857', fontWeight: 700, fontSize: 13 }}>
-            <CheckCircle2 size={14} style={{ verticalAlign: 'middle', marginRight: 6 }} />
-            {sendMsg}
-          </div>
-        )}
-
+    <div className="admin-card">
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
         <div>
-          <button type="submit" className="btn btn-dark btn-sm" disabled={sending}>
-            <Send size={14} /> {sending ? 'Sending...' : 'Send Live Test Email'}
-          </button>
+          <h2 style={{ fontFamily: 'var(--font-display)', margin: 0, fontSize: 24 }}>
+            <Mail size={20} style={{ verticalAlign: 'middle', marginRight: 8 }} />
+            Sent Emails ({logs.length})
+          </h2>
+          <p style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--muted)' }}>
+            History of consultation replies, booking confirmations, status updates, and admin OTP emails sent from noreply@rojelnigeria.com.
+          </p>
         </div>
-      </form>
-
-      <div className="admin-card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-          <h3 style={{ fontFamily: 'var(--font-display)', margin: 0, fontSize: 20 }}>
-            <Eye size={18} style={{ verticalAlign: 'middle', marginRight: 6 }} />
-            Branded Template Preview
-          </h3>
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            {TEMPLATE_OPTIONS.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                className={`btn btn-sm ${selectedTpl === t.id ? 'btn-gold' : ''}`}
-                onClick={() => setSelectedTpl(t.id)}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--muted)' }}>
-          SUBJECT: <strong style={{ color: 'var(--ink)' }}>{preview.subject}</strong>
-        </div>
-        <iframe
-          title="Rojel Email Template Preview"
-          srcDoc={preview.html}
-          style={{
-            width: '100%',
-            height: 540,
-            border: '3px solid #1E1E1E',
-            borderRadius: 16,
-            background: '#FFFBEF',
-          }}
-        />
+        <button type="button" className="btn btn-sm" onClick={loadLogs} disabled={loadingLogs}>
+          <RefreshCw size={13} /> {loadingLogs ? 'Refreshing...' : 'Refresh'}
+        </button>
       </div>
 
-      <div className="admin-card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h3 style={{ fontFamily: 'var(--font-display)', margin: 0, fontSize: 20 }}>
-            Recent Email Delivery Log ({logs.length})
-          </h3>
-          <button type="button" className="btn btn-sm" onClick={loadLogs}>
-            <RefreshCw size={13} /> Refresh
-          </button>
-        </div>
-        {logs.length === 0 ? (
-          <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
-            No emails sent yet. Send a test email above or submit a project brief on the landing page.
-          </p>
-        ) : (
-          logs.map((l) => (
-            <div key={l.id} className="admin-row-item" style={{ flexWrap: 'wrap', gap: 10 }}>
-              <div>
-                <span
-                  className="mono-tag"
-                  style={{
-                    padding: '3px 8px',
-                    fontSize: 10,
-                    background: l.status === 'sent' ? '#10B981' : '#FEE2E2',
-                    color: l.status === 'sent' ? '#FFFFFF' : '#991B1B',
-                    marginRight: 8,
-                  }}
-                >
-                  {String(l.status).toUpperCase()}
+      {loadingLogs && logs.length === 0 ? (
+        <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>Loading sent emails...</p>
+      ) : logs.length === 0 ? (
+        <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
+          No emails sent yet. Consultation confirmations, direct replies, and admin login emails will appear here automatically.
+        </p>
+      ) : (
+        logs.map((l) => (
+          <div key={l.id} className="admin-row-item" style={{ flexWrap: 'wrap', gap: 10 }}>
+            <div>
+              <span
+                className="mono-tag"
+                style={{
+                  padding: '3px 8px',
+                  fontSize: 10,
+                  background: l.status === 'sent' ? '#10B981' : '#FEE2E2',
+                  color: l.status === 'sent' ? '#FFFFFF' : '#991B1B',
+                  marginRight: 8,
+                }}
+              >
+                {String(l.status).toUpperCase()}
+              </span>
+              <span className="mono-tag is-paper" style={{ padding: '3px 8px', fontSize: 10 }}>
+                {l.template}
+              </span>
+              {l.created_at && (
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--muted)', marginLeft: 8 }}>
+                  {new Date(l.created_at).toLocaleString()}
                 </span>
-                <span className="mono-tag is-paper" style={{ padding: '3px 8px', fontSize: 10 }}>
-                  {l.template}
-                </span>
-                <div style={{ fontWeight: 700, fontSize: 14.5, marginTop: 6 }}>{l.subject}</div>
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--muted)' }}>
-                  To: {l.recipient} • {l.provider_info}
-                </div>
+              )}
+              <div style={{ fontWeight: 700, fontSize: 14.5, marginTop: 6 }}>{l.subject}</div>
+              <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, color: 'var(--muted)' }}>
+                To: {l.recipient}
               </div>
             </div>
-          ))
-        )}
-      </div>
-    </>
+          </div>
+        ))
+      )}
+    </div>
   );
 }

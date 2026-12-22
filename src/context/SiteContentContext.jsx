@@ -2,11 +2,13 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import {
   BACKEND_STATUS,
   createInquiry,
+  deleteInquiryApi,
   fetchInquiries,
   fetchSiteContent,
   getDefaultSiteContent,
   loginAdminApi,
   logoutAdminApi,
+  replyToInquiryApi,
   resendAdminOtpApi,
   resetLocalCms,
   saveSiteContent,
@@ -75,6 +77,25 @@ export function SiteContentProvider({ children }) {
     async (id, status) => {
       setInquiries((prev) => prev.map((it) => (it.id === id ? { ...it, status } : it)));
       await updateInquiryStatus(id, status, adminUser?.accessToken || null);
+    },
+    [adminUser]
+  );
+
+  const removeInquiry = useCallback(
+    async (id) => {
+      await deleteInquiryApi(id, adminUser?.accessToken || null);
+      setInquiries((prev) => prev.filter((it) => it.id !== id));
+    },
+    [adminUser]
+  );
+
+  const replyToInquiry = useCallback(
+    async (id, payload) => {
+      const res = await replyToInquiryApi(id, payload, adminUser?.accessToken || null);
+      setInquiries((prev) =>
+        prev.map((it) => (it.id === id && it.status === 'New' ? { ...it, status: 'Reviewing' } : it))
+      );
+      return res;
     },
     [adminUser]
   );
@@ -167,6 +188,8 @@ export function SiteContentProvider({ children }) {
         persistContent,
         submitProjectInquiry,
         setInquiryStatus,
+        removeInquiry,
+        replyToInquiry,
         loginAdmin,
         verifyOtp,
         resendOtp,
