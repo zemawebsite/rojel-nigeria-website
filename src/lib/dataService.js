@@ -126,13 +126,19 @@ export function getDefaultInquiries() {
   ];
 }
 
+const CLOUDFLARE_MEDIA_CDN = 'https://rojel-media.pages.dev';
+
 function normalizeAssetUrl(url) {
   if (!url || typeof url !== 'string') return url;
-  // Leave absolute external URLs (e.g., Supabase Storage uploads) and data URIs untouched
+  // Leave absolute external URLs (e.g., Cloudflare CDN or Admin Supabase Storage uploads) and data URIs untouched
   if (/^(https?:|data:|blob:)/i.test(url)) return url;
-  const base = import.meta.env.BASE_URL || '/';
-  // Strip any legacy GitHub Pages prefix or leading slash, then prepend the active BASE_URL
+  // Strip any legacy GitHub Pages prefix or leading slash
   const cleaned = url.replace(/^\/rojel-nigeria-website\//i, '').replace(/^\/+/, '');
+  // Serve all /images/* directly from Cloudflare's global Edge CDN (<1s load worldwide!)
+  if (cleaned.startsWith('images/')) {
+    return `${CLOUDFLARE_MEDIA_CDN}/${cleaned}`;
+  }
+  const base = import.meta.env.BASE_URL || '/';
   return `${base}${cleaned}`;
 }
 

@@ -1,5 +1,12 @@
-export const assetUrl = (relPath) =>
-  `${import.meta.env.BASE_URL}${String(relPath).replace(/^\//, '')}`;
+export const CLOUDFLARE_MEDIA_CDN = 'https://rojel-media.pages.dev';
+
+export const assetUrl = (relPath) => {
+  const cleaned = String(relPath).replace(/^\/+/, '');
+  if (cleaned.startsWith('images/')) {
+    return `${CLOUDFLARE_MEDIA_CDN}/${cleaned}`;
+  }
+  return `${import.meta.env.BASE_URL}${cleaned}`;
+};
 
 export const COMPANY = {
   shortName: 'ROJEL NIG. LTD',
