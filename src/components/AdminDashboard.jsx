@@ -768,12 +768,6 @@ export default function AdminDashboard({ onExitAdmin }) {
           </div>
         </div>
 
-        <div className="admin-user-card">
-          <div style={{ color: '#F5C400', fontWeight: 700 }}>SIGNED IN</div>
-          <div style={{ wordBreak: 'break-all' }}>{adminUser.email}</div>
-          <div style={{ color: '#A1A1AA', marginTop: 2 }}>{adminUser.role}</div>
-        </div>
-
         <nav className="admin-nav" aria-label="Admin sections">
           {TABS.map((t) => {
             const Icon = t.icon;
@@ -817,19 +811,28 @@ export default function AdminDashboard({ onExitAdmin }) {
           >
             <ExternalLink size={14} /> View Live Site
           </a>
-          <button type="button" className="btn btn-sm" onClick={logoutAdmin}>
-            <LogOut size={14} /> Sign Out
-          </button>
         </div>
       </aside>
 
       {/* Right Main Area */}
       <div className="admin-main">
         <header className="admin-topbar">
-          <div style={{ minWidth: 0 }}>
-            <strong style={{ fontFamily: 'var(--font-display)', fontSize: 20 }}>
-              {TABS.find((t) => t.id === activeTab)?.label}
+          <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <strong style={{ fontFamily: 'var(--font-display)', fontSize: 20, lineHeight: 1.2 }}>
+              {(() => {
+                const hr = new Date().getHours();
+                const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+                const rawName = (adminUser.fullName || '').trim();
+                const displayName =
+                  rawName && rawName.toLowerCase() !== 'administrator'
+                    ? rawName
+                    : (adminUser.email || 'Admin').split('@')[0];
+                return `${greet}, ${displayName}`;
+              })()}
             </strong>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+              {TABS.find((t) => t.id === activeTab)?.label}
+            </span>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
@@ -838,8 +841,8 @@ export default function AdminDashboard({ onExitAdmin }) {
                 <CheckCircle2 size={14} /> {syncMessage}
               </span>
             )}
-            <button type="button" className="btn btn-sm admin-desktop-export" onClick={handleExportJson}>
-              <Download size={14} /> Export JSON
+            <button type="button" className="btn btn-sm" onClick={logoutAdmin} title="Sign Out">
+              <LogOut size={14} /> Sign Out
             </button>
           </div>
         </header>
