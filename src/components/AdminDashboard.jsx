@@ -432,9 +432,14 @@ export default function AdminDashboard({ onExitAdmin }) {
             <Lock size={15} /> {loginBusy ? 'Checking Credentials...' : 'Sign In to Admin Dashboard'}
           </button>
 
-          <button type="button" className="btn" onClick={onExitAdmin}>
-            <ArrowLeft size={15} /> Back to Public Website
-          </button>
+          <a
+            href={import.meta.env.BASE_URL || '/'}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn"
+          >
+            <ExternalLink size={15} /> Open Public Website
+          </a>
         </form>
       </div>
     );
@@ -748,9 +753,15 @@ export default function AdminDashboard({ onExitAdmin }) {
         <div className="admin-brand-row">
           <RojelLogo dark compact />
           <div className="admin-mobile-quick-actions">
-            <button type="button" className="btn btn-gold btn-sm" onClick={onExitAdmin} title="View Live Site">
+            <a
+              href={import.meta.env.BASE_URL || '/'}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-gold btn-sm"
+              title="Open Public Website in Browser"
+            >
               <ExternalLink size={13} /> Site
-            </button>
+            </a>
             <button type="button" className="btn btn-sm" onClick={logoutAdmin} title="Sign Out" aria-label="Sign Out">
               <LogOut size={13} />
             </button>
@@ -798,9 +809,14 @@ export default function AdminDashboard({ onExitAdmin }) {
         </nav>
 
         <div className="admin-sidebar-actions">
-          <button type="button" className="btn btn-gold btn-sm" onClick={onExitAdmin}>
+          <a
+            href={import.meta.env.BASE_URL || '/'}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-gold btn-sm"
+          >
             <ExternalLink size={14} /> View Live Site
-          </button>
+          </a>
           <button type="button" className="btn btn-sm" onClick={logoutAdmin}>
             <LogOut size={14} /> Sign Out
           </button>

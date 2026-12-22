@@ -4,7 +4,7 @@
   "short_name": "Rojel Admin",
   "description": "Installable Admin Portal for Rojel Nigeria Limited with real-time consultation, appointment & newsletter notifications.",
   "start_url": "/rojel-nigeria-website/admin/",
-  "scope": "/rojel-nigeria-website/",
+  "scope": "/rojel-nigeria-website/admin/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#141417",

@@ -169,6 +169,13 @@ function LandingPage({ onOpenAdmin, onOpenGallery, onOpenConsultation }) {
 const BASE_PREFIX = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
 
 function resolveRoute() {
+  // When launched as an installed Admin App (standalone PWA), ALWAYS stay on the Admin Dashboard!
+  if (
+    window.matchMedia?.('(display-mode: standalone)').matches ||
+    window.navigator?.standalone === true
+  ) {
+    return 'admin';
+  }
   const path = window.location.pathname;
   const hash = window.location.hash;
   if (
