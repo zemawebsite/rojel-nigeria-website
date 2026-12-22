@@ -110,7 +110,7 @@ export function AdminAccountsTab({ accessToken }) {
       setForm({ fullName: '', email: '', password: '', role: 'Administrator' });
       setNotice(
         res.emailStatus === 'sent'
-          ? `Admin account created for ${res.admin.email} and branded welcome email sent!`
+          ? `Admin account created for ${res.admin.email}. The email has been sent!`
           : `Admin account created for ${res.admin.email}. They will receive a 6-digit OTP when signing in.`
       );
     } catch (err) {
