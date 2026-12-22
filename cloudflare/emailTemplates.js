@@ -33,7 +33,7 @@ function wrapRojelLayout({ preheader, badge, headline, bodyHtml, footerNote }) {
                 <tr>
                   <td valign="middle" width="52">
                     <img
-                      src="https://zemawebsite.github.io/rojel-nigeria-website/icons/rojel-email-logo.png"
+                      src="https://rojelnigeria.com/icons/rojel-email-logo.png"
                       width="46"
                       height="46"
                       alt="Rojel Nigeria Limited"
@@ -122,7 +122,7 @@ export function buildAdminWelcomeEmail({
   name = 'Team Member',
   email = 'staff@rojelnigeria.com',
   role = 'Administrator',
-  portalUrl = 'https://zemawebsite.github.io/rojel-nigeria-website/admin',
+  portalUrl = 'https://rojelnigeria.com/admin',
 }) {
   const subject = 'Welcome to the Rojel Nigeria Limited Admin Portal';
   const html = wrapRojelLayout({
@@ -209,7 +209,7 @@ export function buildQuoteTeamAlertEmail({
   terrain = 'Onshore',
   hub = 'Enugu (HQ)',
   notes = '',
-  portalUrl = 'https://zemawebsite.github.io/rojel-nigeria-website/admin',
+  portalUrl = 'https://rojelnigeria.com/admin',
 }) {
   const subject = `New Project Quote Request: ${discipline} — ${name}`;
   const html = wrapRojelLayout({
@@ -353,7 +353,7 @@ export function buildNewsletterBroadcastEmail({
   headline = 'Rojel Nigeria Limited Update',
   message = '',
   ctaLabel = 'Visit Rojel Website',
-  ctaUrl = 'https://zemawebsite.github.io/rojel-nigeria-website/',
+  ctaUrl = 'https://rojelnigeria.com/',
 }) {
   const subject = headline;
   const formattedBody = escapeHtml(message).replace(/\n/g, '<br />');

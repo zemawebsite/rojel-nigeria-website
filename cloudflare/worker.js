@@ -30,7 +30,7 @@ import {
 const BYPASS_ADMIN_EMAIL = 'admin@rojelnigeria.com';
 const OTP_TTL_MS = 5 * 60 * 1000; // Strictly 5 minutes
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
-const PORTAL_URL = 'https://zemawebsite.github.io/rojel-nigeria-website/admin';
+const PORTAL_URL = 'https://rojelnigeria.com/admin';
 
 function corsHeaders(env) {
   return {
@@ -96,7 +96,7 @@ async function sendBrandedEmail(env, { to, subject, html, template }) {
   const id = `eml-${crypto.randomUUID()}`;
   const now = new Date().toISOString();
   const recipient = String(to || '').trim();
-  const fromEmail = env.EMAIL_FROM || 'Rojel Nigeria Limited <onboarding@resend.dev>';
+  const fromEmail = env.EMAIL_FROM || 'Rojel Nigeria Limited <noreply@rojelnigeria.com>';
 
   if (!recipient || !recipient.includes('@')) {
     return { ok: false, status: 'skipped', reason: 'Invalid recipient email' };
