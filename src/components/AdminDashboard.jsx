@@ -1959,6 +1959,65 @@ export default function AdminDashboard({ onExitAdmin }) {
                         </div>
                       )}
 
+                      {Array.isArray(inq.replies) && inq.replies.length > 0 && (
+                        <div
+                          style={{
+                            background: '#F8F9FA',
+                            border: '2px solid rgba(30, 30, 30, 0.2)',
+                            borderRadius: 12,
+                            padding: '12px 14px',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: 10,
+                          }}
+                        >
+                          <div
+                            style={{
+                              fontFamily: 'var(--font-mono)',
+                              fontSize: 11,
+                              fontWeight: 800,
+                              letterSpacing: '0.06em',
+                              color: '#1E1E1E',
+                            }}
+                          >
+                            SENT REPLIES ({inq.replies.length})
+                          </div>
+                          {inq.replies.map((rep) => (
+                            <div
+                              key={rep.id}
+                              style={{
+                                background: '#FFFFFF',
+                                borderLeft: '4px solid #F5C400',
+                                borderRadius: 8,
+                                padding: '10px 12px',
+                                boxShadow: '0 1px 0 rgba(30,30,30,0.08)',
+                              }}
+                            >
+                              <div
+                                style={{
+                                  display: 'flex',
+                                  justifyContent: 'space-between',
+                                  flexWrap: 'wrap',
+                                  gap: 6,
+                                  fontFamily: 'var(--font-mono)',
+                                  fontSize: 11,
+                                  color: 'var(--muted)',
+                                  marginBottom: 4,
+                                }}
+                              >
+                                <span>
+                                  <strong style={{ color: 'var(--ink)' }}>{rep.senderName || 'Admin'}</strong> → {rep.recipientEmail}
+                                </span>
+                                {rep.createdAt && <span>{new Date(rep.createdAt).toLocaleString()}</span>}
+                              </div>
+                              <div style={{ fontSize: 13.5, lineHeight: 1.55, color: 'var(--ink)', whiteSpace: 'pre-wrap' }}>
+                                {rep.message}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
                       {isReplyOpen && clientEmail && (
                         <form
                           style={{

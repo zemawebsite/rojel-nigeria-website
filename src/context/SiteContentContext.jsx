@@ -93,7 +93,17 @@ export function SiteContentProvider({ children }) {
     async (id, payload) => {
       const res = await replyToInquiryApi(id, payload, adminUser?.accessToken || null);
       setInquiries((prev) =>
-        prev.map((it) => (it.id === id && it.status === 'New' ? { ...it, status: 'Reviewing' } : it))
+        prev.map((it) => {
+          if (it.id !== id) return it;
+          const nextReplies = res?.reply
+            ? [...(Array.isArray(it.replies) ? it.replies : []), res.reply]
+            : it.replies || [];
+          return {
+            ...it,
+            status: it.status === 'New' ? 'Reviewing' : it.status,
+            replies: nextReplies,
+          };
+        })
       );
       return res;
     },
